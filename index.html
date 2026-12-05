@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2e9e4a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="YIL Electrical">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>YIL Electrical – Inspection &amp; Test</title>
+<style>
+/* VOICE: practical, a patient supervisor beside a beginner on site
+   IDEA: an electrician's schedule of inspections & test results, in your pocket, with the "why" written in
+   PICTURE: the working checklist itself, under a green/yellow earth-stripe band
+   COLOUR and TYPE: white / charcoal, earth green+yellow stripe, BS code colours; Red Hat Display + Text
+   LAYOUT: one calm column, sticky header with mode + progress, collapsible sections */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#15171c,#eceef0);--mute:light-dark(#5d6470,#9aa1ab);--card:light-dark(#f3f4f6,#1b1e23);--tip:light-dark(#eef6f0,#16241b);--line:light-dark(#dde0e5,#2c3037);--ok:#1f8a44;--c1:#c62828;--c2:#d9650f;--c3:#2a6fdb;--fi:#7b3fbf;--lim:#6b7280;--grn:#2e9e4a;--yel:#f2d22e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;margin:0;line-height:1.1}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--c3);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--bg)}
+.top2{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top2 .hd{padding-top:8px;padding-bottom:10px}
+.top .hd{padding-bottom:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (max-height:520px) and (orientation:landscape){.top2{position:static}}
+@media (min-width:1000px){.hd,main{max-width:980px}.opts,.tools{grid-template-columns:1fr 1fr;column-gap:16px}.facts{grid-template-columns:1fr 1fr}.codes{grid-template-columns:1fr 1fr}}
+.stripe{height:8px;background:repeating-linear-gradient(135deg,var(--grn) 0 12px,var(--yel) 12px 24px)}
+.hd{max-width:760px;margin:0 auto;padding:10px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left))}
+.top{padding-top:env(safe-area-inset-top)}
+.row1{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.row1 h1{font-size:22px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.modes button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;font-weight:600;font-size:14px;line-height:1.15;padding:4px}
+.modes button.on{background:var(--grn);border-color:var(--grn);color:#fff}
+.prog{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--mute)}
+.bar{flex:1;height:8px;border-radius:8px;background:var(--card);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--grn);transition:width .3s}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tabs button{min-height:44px;border:0;background:transparent;font-weight:600;font-size:14px;padding:0 4px;line-height:1.15}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+body:not(.t-check) #checkHead,body:not(.t-check) #checkView,body:not(.t-check) #newJob,body:not(.t-check) #copy,body:not(.t-check) #share{display:none}
+body:not(.t-plan) #planView{display:none}
+body:not(.t-wz) #wzView{display:none}
+body:not(.t-codes) #codesView{display:none}
+.kitsvg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto;color:var(--ink);font-family:inherit}
+.kitpic{background:var(--card);border-radius:12px;padding:10px;margin:10px 0}
+.cbadge{display:inline-grid;place-items:center;min-width:46px;height:34px;border-radius:8px;color:#fff;font-weight:800;font-size:18px;padding:0 8px}
+.flow{display:grid;gap:8px;margin-top:10px}.fstep{border-left:6px solid var(--k);background:var(--card);border-radius:10px;padding:8px 12px}.fstep>b{display:block}.fstep span{font-size:15px}
+.kd summary{font-weight:700;min-height:40px;display:flex;align-items:center;cursor:pointer}.kd ul{margin:4px 0 0;padding-left:20px}.kd li{margin:3px 0}
+.kitnav{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.kitnav a{display:inline-flex;align-items:center;min-height:36px;padding:0 10px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
+#codesView .pcard p{margin:6px 0}
+.csub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}.csub button{min-height:54px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.csub button span{font-size:18px}.csub button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gchips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;-webkit-overflow-scrolling:touch}.gchip{flex:none;min-height:40px;padding:0 12px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:14px;color:var(--ink);white-space:nowrap}.gchip small{color:var(--mute);font-weight:600}.gchip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.gchip.on small{color:var(--bg);opacity:.7}
+.ggrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}@media(min-width:700px){.ggrid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1000px){.ggrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.gcard{display:flex;flex-direction:column;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);color:var(--ink);text-align:left;cursor:zoom-in}
+.gimg{position:relative;display:block;width:100%;height:0;padding-top:75%;background:#111;overflow:hidden}.gimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.gnum{position:absolute;top:8px;left:8px;min-width:26px;height:26px;border-radius:13px;background:rgba(255,255,255,.92);color:#111;font-weight:800;font-size:13px;display:grid;place-items:center;padding:0 6px}
+.gcode{position:absolute;top:8px;right:8px;height:26px;border-radius:13px;color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;padding:0 9px;background:var(--c2)}.gcode[data-c=C1]{background:var(--c1)}.gcode[data-c=C3]{background:var(--c3)}.gcode[data-c=FI]{background:var(--fi)}
+.gtxt{display:block;padding:10px 10px 12px}.gtxt b{display:block;font-size:15px;line-height:1.25;margin-bottom:4px}.gtxt span{font-size:13px;line-height:1.4;color:var(--mute)}.gtxt em{font-style:normal;font-weight:700;color:var(--c2)}
+
+.kph{margin:6px 0 10px}.kph>b{display:block;margin-bottom:6px}.kphs{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.kpt{flex:none;width:200px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0;overflow:hidden;text-align:left;cursor:zoom-in;color:var(--ink)}.kpt img{display:block;width:100%;height:150px;object-fit:cover;background:#000}.kpt span{display:block;font-size:12.5px;line-height:1.35;padding:6px 8px 8px}
+.lbox{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px}.lbox[hidden]{display:none}.lbox img{max-width:100%;max-height:78vh;border-radius:10px;object-fit:contain}.lbox p{color:#fff;max-width:640px;text-align:center;margin:0}.lbox button{min-height:44px;padding:0 18px;border-radius:12px;border:0;font-weight:700}
+</style>
+<header class="top">
+  <div class="stripe"></div>
+  <div class="hd">
+    <div class="row1">
+      <h1>YIL Electrical</h1>
+      <div class="acts"><button class="btn" id="helpBtn" type="button">Help: on</button><button class="btn" id="newJob" type="button">New job</button><button class="btn" id="share" type="button" hidden>Share</button><button class="btn pri" id="copy" type="button">Copy report</button></div>
+    </div>
+  </div>
+</header>
+<div class="top2">
+  <div class="hd">
+    <div class="tabs" id="tabs" role="tablist"><button type="button" role="tab" data-tab="check">Checklist</button><button type="button" role="tab" data-tab="wz">Step by step</button><button type="button" role="tab" data-tab="plan">Job planner</button><button type="button" role="tab" data-tab="codes">Codes &amp; kit</button></div>
+    <div id="checkHead">
+    <div class="modes" id="modes">
+      <button type="button" data-m="E">New work<br><small>EIC</small></button>
+      <button type="button" data-m="V">Periodic<br><small>EICR</small></button>
+      <button type="button" data-m="M">Minor works<br><small>MWC</small></button>
+    </div>
+    <div class="prog"><div class="bar"><i id="pbar"></i></div><span id="ptxt">0 / 0</span><span id="stamp"></span></div>
+    </div>
+  </div>
+</div>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) calc(80px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.guide{background:var(--tip);border-radius:14px;padding:14px 16px;margin-bottom:14px;font-size:15px}
+.guide h3{font-size:17px;margin-bottom:6px}
+.guide p{margin:0 0 8px}
+.codes{display:grid;gap:8px;margin-top:8px}
+.code{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:start}
+.code b{display:inline-flex;justify-content:center;align-items:center;min-height:30px;border-radius:8px;color:#fff;font-size:14px}
+.code span{font-size:14px}
+details.sec{border:1px solid var(--line);border-radius:14px;margin-bottom:12px;background:var(--bg)}
+details.sec>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px 16px;min-height:56px;cursor:pointer}
+details.sec>summary::-webkit-details-marker{display:none}
+summary h2{font-size:18px;flex:1}
+.cnt{font-size:13px;color:var(--mute);white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}
+.dot.done{background:var(--ok)}.dot.bad{background:var(--c1)}
+.chev{transition:transform .2s;color:var(--mute);font-size:22px;line-height:1}
+details[open] .chev{transform:rotate(90deg)}
+.body{padding:0 16px 14px}
+.intro{margin:0 0 6px;font-size:15px;background:var(--tip);border-radius:10px;padding:10px 12px}
+.body h4{margin:18px 0 6px;font:600 14px/1.3 "Red Hat Text",sans-serif;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:6px}
+.it{padding:12px 0;border-bottom:1px dashed var(--line)}
+.it:last-child{border-bottom:0}
+.it label{display:block;font-weight:600;margin-bottom:4px}
+.help{margin:0 0 8px;font-size:14px;color:var(--mute);line-height:1.45}
+.help b{color:var(--ink);font-weight:600}
+body.nohelp .help,body.nohelp .intro,body.nohelp .guide{display:none}
+.it input:not(.note),.it select,.cf input,.cf select,textarea{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card)}
+.num{display:flex;align-items:center;gap:8px}.num em{font-style:normal;color:var(--mute);white-space:nowrap}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-width:48px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.seg button.on{color:#fff;border-color:transparent}
+.seg button.on[data-c=ok]{background:var(--ok)}.seg button.on[data-c=c1]{background:var(--c1)}.seg button.on[data-c=c2]{background:var(--c2)}
+.seg button.on[data-c=c3]{background:var(--c3)}.seg button.on[data-c=fi]{background:var(--fi)}.seg button.on[data-c=lim]{background:var(--lim)}
+.note{display:none;width:100%;margin-top:8px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg);font-size:16px}
+.it.shownote .note{display:block}
+.addn{border:0;background:none;color:var(--c3);font-size:14px;padding:6px 0 0;min-height:36px}
+.it.shownote .addn{display:none}
+</style>
+<main>
+  <div id="codesView"></div>
+  <div class="lbox" id="lbox" hidden role="dialog" aria-modal="true"><img id="lbimg" alt=""><p id="lbcap"></p><button type="button" id="lbclose">Close</button></div>
+  <div id="checkView">
+  <div id="guide"></div>
+  <div id="list"></div>
+  </div>
+  
+<style>
+.pcard{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.pcard h2{font-size:18px;margin-bottom:10px}
+.lab{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+.inp,.ta{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card)}
+.ta{min-height:90px;font-family:inherit!important;font-size:16px!important;margin-top:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 10px}
+.btn.wide{width:100%;margin-top:12px}
+.pbtn{display:flex;align-items:center;justify-content:center;min-height:52px;border:2px dashed var(--grn);border-radius:12px;font-weight:600;cursor:pointer;color:var(--grn)}
+.pbtn[hidden]{display:none}
+#pv{display:block;max-width:100%;max-height:260px;border-radius:12px;margin-top:10px;object-fit:contain}
+#pv[hidden]{display:none}
+.req{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px}
+.req li::marker{color:var(--grn)}.req.q li::marker{color:var(--c3)}.req.s li::marker{color:var(--c1)}
+.sub{margin:14px 0 6px;font-size:14px;color:var(--mute)}
+.facts{display:grid;gap:8px;margin-top:14px}
+.facts div{background:var(--card);border-radius:10px;padding:10px 12px;font-size:14px}
+.facts b{display:block;font-size:13px;color:var(--mute);margin-bottom:2px}
+.mrow{border-bottom:1px dashed var(--line);padding:8px 0}
+.mq{display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px;align-items:end;margin-top:6px}
+.mq label{font-size:12.5px;color:var(--mute)}
+.lt{font-weight:600;white-space:nowrap;min-width:70px;text-align:right;padding-bottom:12px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:14px}
+.chk input{width:22px;height:22px;flex:none;margin-top:1px}
+.tot{background:var(--card);border-radius:12px;padding:6px 14px;margin:8px 0 12px}
+.tot div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.tot div:last-child{border:0}
+.tot b{white-space:nowrap}
+.tot .grand{font-size:20px;font-family:"Red Hat Display",sans-serif}
+.tot .grand b{color:var(--grn)}
+.why{font-size:15px;margin:0 0 12px;color:var(--ink)}
+.why b{color:var(--grn)}
+.pick{display:block;font:700 18px/1.25 "Red Hat Display",sans-serif;color:var(--grn);margin-bottom:4px}
+.where.cant summary{color:var(--c3)}
+.where.cant{background:var(--card);margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.chip{min-height:44px;min-width:64px;padding:0 14px;border-radius:22px;border:2px solid var(--line);background:var(--card);font-weight:600;font-size:16px}
+.chip.on{border-color:var(--grn);background:var(--tip)}
+.hq{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin:0 0 4px 6px;border-radius:50%;border:1.5px solid var(--c3);color:var(--c3);background:transparent;font-weight:700;font-size:14px;vertical-align:middle;padding:0;position:relative}
+.hq::after{content:"";position:absolute;inset:-9px}
+.hq.on{background:var(--c3);color:#fff}
+.hpop{display:block;font-size:14px;line-height:1.45;color:var(--ink);background:var(--tip);border-radius:10px;padding:8px 10px;margin:2px 0 8px}
+.hpop[hidden]{display:none}
+.cf label,.lab{display:inline-block}
+
+.tools{display:grid;gap:2px}
+.tk{display:flex;gap:12px;align-items:center;min-height:44px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:15px;cursor:pointer}
+.tk input{width:22px;height:22px;flex:none;accent-color:var(--grn)}
+.tk input:checked+span{color:var(--mute);text-decoration:line-through}
+</style>
+<div id="planView"></div>
+<style>
+.wzp{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);margin-bottom:12px}
+.wzq h2{font-size:24px;line-height:1.2;margin-bottom:12px}
+.where{background:var(--tip);border-radius:12px;margin:0 0 14px}
+.where summary{min-height:48px;display:flex;align-items:center;padding:0 14px;font-weight:600;cursor:pointer;color:var(--grn)}
+.where p{margin:0;padding:0 14px 14px;font-size:15px;line-height:1.55}
+.opts{display:grid;gap:10px}
+.opt{display:block;width:100%;text-align:left;min-height:64px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-size:17px}
+.opt b{display:block;font-weight:600}.opt small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.opt.on{border-color:var(--grn);background:var(--tip)}
+.num.big input{font-size:28px!important;min-height:64px;text-align:center}
+.num.big em{font-size:18px}
+.btn.big{min-height:56px;font-size:17px}
+.wznav{display:flex;justify-content:space-between;gap:10px;margin:12px 0}
+.alert{border-radius:12px;padding:12px 14px;margin-top:10px;font-size:15px}
+.alert b{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:6px;color:#fff;font-size:13px}
+.alert.bad{background:color-mix(in srgb,var(--c1) 12%,transparent)}.alert.bad b{background:var(--c1)}
+.alert.warn{background:color-mix(in srgb,var(--c2) 12%,transparent)}.alert.warn b{background:var(--c2)}
+.ipbig{font:700 30px/1.1 "Red Hat Display",sans-serif;color:var(--grn);margin:2px 0 8px}
+.steps{margin:0;padding-left:24px;display:grid;gap:10px;font-size:15.5px}
+.steps li::marker{font-weight:700;color:var(--grn)}
+</style>
+<div id="wzView"></div>
+
+
+<style>
+.cc{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:var(--card)}
+.cch{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.cch b{font-family:"Red Hat Display",sans-serif;font-size:17px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.cf label{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
+.cf input,.cf select{background:var(--bg)!important}
+.cf.wide{grid-column:1/-1}
+.cg{grid-column:1/-1;font-size:13px;font-weight:600;color:var(--mute);margin-top:6px}
+.flags{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+.flag{font-size:13px;padding:4px 10px;border-radius:20px;font-weight:600;color:#fff}
+.flag.ok{background:var(--ok)}.flag.warn{background:var(--c2)}.flag.bad{background:var(--c1)}.flag.info{background:var(--lim)}
+.del{border:0;background:none;color:var(--c1);min-height:40px;font-weight:600}
+.add{width:100%;min-height:48px;border:2px dashed var(--line);border-radius:12px;background:none;font-weight:600;margin-top:6px}
+.fg{font-size:14px;margin:0 0 8px}
+.fg summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;color:var(--c3)}
+.fg dl{margin:4px 0 0;display:grid;gap:6px}
+.fg dt{font-weight:600}.fg dd{margin:0 0 4px;color:var(--mute)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:6px 0 12px}
+.sum div{border-radius:12px;padding:10px;text-align:center;background:var(--card)}
+.sum b{display:block;font:700 26px/1 "Red Hat Display",sans-serif}
+.verdict{border-radius:12px;padding:14px 16px;font:700 20px/1.2 "Red Hat Display",sans-serif;color:#fff;background:var(--lim)}
+.verdict small{display:block;font:400 14px/1.4 "Red Hat Text",sans-serif;margin-top:4px;opacity:.95}
+textarea{min-height:200px;font-size:13px!important;font-family:ui-monospace,monospace;margin-top:10px}
+.ref table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 14px}
+.ref th,.ref td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+.ref td.n,.ref th.n{text-align:right;white-space:nowrap}
+.ref h3{font-size:16px;margin:14px 0 4px}
+.ref p{font-size:14px;color:var(--mute);margin:0 0 8px}
+.scroll{overflow-x:auto}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+.modal.on{display:flex}
+.modal>div{background:var(--bg);border-radius:14px;padding:20px;max-width:360px;width:100%}
+.modal p{margin:0 0 16px}
+.modal .acts{justify-content:flex-end}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+</style>
+</main>
+
+<div class="modal" id="modal"><div><p>Start a new job? This clears every answer, circuit and observation on this phone. Copy the report first if you need it.</p><div class="acts"><button class="btn" type="button" id="mNo">Cancel</button><button class="btn pri" type="button" id="mYes" style="background:var(--c1);border-color:var(--c1)">Clear all</button></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const KEY='elec-check-v2';
+/* Item formats:
+   ['c', label, help]            tick / code buttons
+   ['t', label, help, inputType] text
+   ['n', label, help, unit]      number
+   ['s', label, help, [options]] dropdown
+   ['h', heading]                sub-heading
+   In help text, a line starting "Good:" / "Bad:" / "How:" / "Why:" gets its first word in bold. */
+const S=[
+{id:'job',t:'Job details',m:'EVM',d:'Write down who, where and what you agreed before you touch anything. Anything you were not allowed to check must go under limitations – it protects you.',i:[
+['t','Client / person ordering the work','Name of the person responsible: owner, landlord, agent or company.'],
+['t','Installation address',''],
+['t','Date','','date'],
+['t','Inspector (your name)',''],
+['s','Type of premises','This decides how often it needs inspecting (see Quick reference in the Summary).',['Domestic (owner-occupied)','Domestic (rented / HMO)','Commercial','Industrial','Other']],
+['t','Reason for the work / report','e.g. house sale, new tenant, insurance, new circuit, consumer unit change.'],
+['t','What you are covering',"e.g. 'whole installation' or 'kitchen circuits only'."],
+['t','Agreed limitations','Things you agreed NOT to check, e.g. floorboards not lifted, loft not accessible, furniture not moved. Agree these with the client before you start.'],
+['t','Limitations agreed with','Name of the person who agreed them.'],
+['t','Date of last inspection','Look on the old certificate or the label inside the consumer unit.'],
+['c','Old certificates / records seen','Ask for the previous EICR or EIC.\nGood: ✓ if you saw them. N/A if there are none.'],
+['c','Signs of additions or alterations','Newer sockets, newer cable or a newer consumer unit than the rest means work has been done since. Was it certified? Make a note.']]},
+
+{id:'safe',t:'Before you start: safety',m:'EVM',d:'Most injuries happen before testing even starts. Do every step, every time. If you are unsure about anything – stop and ask.',i:[
+['c','Risk assessment done','Think about: ladders, lofts, asbestos (artex ceilings, old boards), working alone, other people in the building.'],
+['c','Occupier warned the power will go off','Ask about fridges and freezers, computers, medical equipment, alarms, fish tanks, lifts.'],
+['c','Voltage indicator meets GS38','Fused leads, finger guards, no more than 4 mm of bare metal on the tips.\nBad: never use a multimeter or a neon screwdriver to prove something is dead.'],
+['c','Proving unit with you','You must prove your voltage indicator works BEFORE and AFTER testing for dead.'],
+['c','Lock-off kit and danger labels','Padlock and lock to suit the breaker or fuse, plus a "Danger – do not switch on" label. Keep the key in your pocket.'],
+['c','Tester (MFT) calibrated, leads checked and nulled','Check the date on the calibration sticker. Look for damaged leads. Null (zero) the leads before continuity tests.'],
+['t','MFT make / serial no.','Goes on the certificate.'],
+['t','Calibration due','','date'],
+['c','Safe isolation done','How: 1) Find the right supply. 2) Switch off and lock off. 3) Prove your tester on the proving unit. 4) Test L–N, L–E and N–E where you will work. 5) Prove your tester again.\nGood: only after all 5 steps is it dead.'],
+['c','Sensitive equipment disconnected before the insulation test','The 500 V insulation test can damage electronics. Disconnect or unplug: dimmers, PIR sensors, smart switches, boiler controls, LED drivers, surge protectors (SPD).'],
+['c','Right PPE','Safety boots, gloves where needed, eye protection when drilling, dust mask in lofts.']]},
+
+{id:'pit',t:'Periodic inspection & testing: what, why, how',m:'V',d:'A periodic inspection (EICR) checks an EXISTING installation to see if it is still safe to keep using. You are not checking it against today\'s rules item by item – you are looking for damage, deterioration, defects and anything dangerous.',i:[
+['h','What it is for'],
+['c','Purpose understood','The EICR must find out: 1) anything dangerous or potentially dangerous, 2) damage and deterioration, 3) overloaded circuits, 4) missing earthing or bonding, 5) fire and shock risks, 6) parts that don\'t meet the standard and could cause danger.\nGood: you finish knowing if it is safe for continued use – yes or no.'],
+['c','Reason for the inspection written down','Common reasons: due date reached, change of occupier, house sale, landlord (rented homes in England every 5 years), insurance, licensing, after a flood or fire, damage.'],
+['h','Plan it before you start'],
+['c','Previous certificates and reports gathered','What to do: ask for the last EICR, any EICs or Minor Works certificates and the circuit chart.\nGood: you can compare today\'s readings with the old ones. A big change (e.g. insulation dropped from 200 MΩ to 3 MΩ) means something is deteriorating.'],
+['h','Extent and limitations'],
+['c','Why extent & limitations matter','It is often not practical to inspect or test every part of an installation – for example, pulling up floors or cutting into walls to look at hidden cables would damage the building. So before you start, you and the client agree exactly what will and won\'t be covered.\nHow: usually decided during your first walk-through of the building.'],
+['s','Extent: how much is being inspected?','Agree with the client: the whole installation, or only part of it. This MUST be written on the EICR.',['Whole installation','Part of the installation']],
+['t','Extent: describe what is covered','e.g. "Whole installation of the house including detached garage" or "Ground floor shop only – flat above excluded".'],
+['t','Third-party requirements','Does anyone else need a particular extent? e.g. licensing authority (HMO licence), insurer, letting agent, mortgage lender. Write who, and what they need. "None" if none.'],
+['c','Extent agreed with the client','Good: agreed before you start, and the client knows what is NOT included.'],
+['t','Agreed limitations','Things you agreed in advance NOT to inspect or test. Examples: cables hidden in walls, floors and ceilings not inspected; floorboards/carpets not lifted; loft or roof void not entered; furniture not moved; equipment that can\'t be switched off (servers, alarms, medical) not tested; fixed appliances not inspected internally.'],
+['t','Limitations agreed with (name & role)','e.g. "Mr J Smith, landlord". Write it on the EICR.'],
+['t','Operational limitations found on site','Things you couldn\'t do on the day that were NOT agreed in advance. Examples: locked room, no key to a cupboard, a circuit that couldn\'t be isolated, area blocked by stored goods. Write the reason, and mark affected items LIM.'],
+['c','Limitations don\'t hide danger','Limitations must not stop the report doing its job. If so much is excluded that you can\'t say whether it\'s safe, the report is of little value – agree a wider extent, or give FI where something might be dangerous.\nBad: limiting away key tests (e.g. no Zs or RCD tests) without a good reason.'],
+['c','Extent & limitations written on the EICR','Both go in the "Extent and limitations" box on the report, with who agreed them.'],
+['c','Sampling agreed','You don\'t always open every accessory. Agree how many you will open (a sample of sockets, switches, lights on each circuit).\nGood: if you find defects in the sample, open more – the sample must be big enough to judge the whole installation.'],
+['c','Shut-downs agreed','What to do: agree when circuits can be switched off (businesses, IT, medical equipment, freezers). Some tests can be done circuit by circuit.'],
+['h','Requirements for the inspection (GN3)'],
+['c','Joints and connections','Look for: tight terminals, joints inside enclosures or boxes, accessible (or maintenance-free), no tape joints, no heat damage.'],
+['c','Conductors','Look for: insulation in good condition, right size for the breaker, correct colours or identification, no bare copper.'],
+['c','Flexible cables and cords','Look for: no cuts, cracks or tape repairs, outer sheath held by the cord grip, correct size for the appliance, not run under carpets or through doors.'],
+['c','Switches','Look for: work properly, not cracked or loose, switch the line only, suitably rated, no scorching.'],
+['c','Socket outlets','Look for: not cracked, burnt or loose, plugs fit firmly, correct polarity (proved by test), 30 mA RCD where required, not overloaded with adaptors.'],
+['c','Light fittings','Look for: secure, not overheating (brown marks, brittle flex), correct lamp wattage, earthed if metal (Class I), clear of combustible material.'],
+['c','Conduit, trunking and ducting','Look for: secure, lids fitted, no sharp edges, joints intact. If metal conduit is used as the earth, it must be continuous (prove by continuity test).'],
+['c','Insulation of live parts, barriers and enclosures','Good: no live parts can be touched – IP2X (finger-safe) at fronts, IP4X (1 mm wire) on top surfaces, all blanks and covers fitted.'],
+['c','Protective devices (breakers, fuses, RCDs)','Look for: correct type and rating for the cable, not damaged, no overheating, rewireable fuses with the right fuse wire, RCDs trip on test.'],
+['c','Enclosures and mechanical protection','Look for: boxes and covers intact, cables protected where they could be damaged (low level, outdoors, where they pass through walls).'],
+['c','Marking and labelling','Look for: circuit chart, RCD test notice, inspection label, earth labels, warning notices (mixed colours, dual supply).'],
+['c','External influences','Look for: damage from water, damp, heat, dust, sunlight, corrosion, vibration, animals. Equipment suitable for where it is.'],
+['c','Access to switchgear','Good: consumer unit, isolators and main switch can be reached and operated easily in an emergency.'],
+['c','Main and supplementary bonding','See the earthing section: right size, connected properly, close to the point of entry, still protected.'],
+['c','Devices for isolation and switching','See the consumer unit section: line only, stays off, can be locked off, suitably rated.'],
+['h','How testing is different from new work'],
+['c','Never disconnect earthing or bonding with the power on','Only disconnect the main earthing conductor (for the Ze test) after isolating the whole installation, and reconnect it before switching back on.\nBad: removing an earth or bond while live – a fault could make metalwork live.'],
+['c','Test what is needed to judge condition','Usual tests: earth continuity, ring continuity (if practical), insulation resistance, polarity, Zs, RCD tests, fault current, and checking things work. Agree any you can\'t do and record them as limitations.'],
+['c','Insulation test where equipment can\'t be disconnected','What to do: join L and N together and test to E, so the equipment between L and N isn\'t damaged.\nGood: 1 MΩ minimum, investigate under 2 MΩ.'],
+['c','Zs readings compared with max Zs','Good: measured Zs below 80% of the max for the breaker (see the circuit schedule).\nBad: Zs above the max = C2 (the breaker may not trip in time).'],
+['c','Readings compared with the last report','Good: readings about the same as last time.\nBad: big changes – find out why (deterioration, alterations, damage).'],
+['h','Reporting'],
+['c','Every defect recorded and coded','Use the Observations section. Each defect gets C1, C2, C3 or FI and its location.'],
+['c','Dangers dealt with straight away','C1: tell the client at once and make it safe (with their agreement). Give a written danger notice if they refuse.'],
+['c','Overall result decided','Any C1, C2 or FI = UNSATISFACTORY. Only C3s or nothing = SATISFACTORY. The Summary section works this out for you.'],
+['c','Next inspection date set','Use the Quick reference table. Make it sooner if the installation is in poor condition.']]},
+{id:'cond',t:'General condition (first walk round)',m:'VM',d:'Look before you test. Walk round every room and use your senses first, then answer the questions below.',i:[
+['h','Use your senses'],
+['c','Sight','What to do: look at cables, insulation and every accessory you can see.\nBad: damaged or crushed cables, cracked or crumbling insulation, broken or scorched sockets and switches, missing covers.'],
+['c','Hearing','What to do: listen near the consumer unit, sockets and switches, and ask the occupier.\nBad: buzzing or crackling (arcing), breakers or RCDs that keep tripping, bangs or pops (short circuits). Any of these = investigate.'],
+['c','Smell','What to do: smell near the consumer unit and accessories.\nBad: fishy or hot-plastic smell (overheating), burning smell (fire). Switch off and investigate straight away.'],
+['c','Touch','What to do (power off for anything inside): check accessories are fixed firmly, terminals are tight, and IP-rated covers and seals are fitted outdoors and in bathrooms. Back of the hand only on live faceplates.\nBad: loose accessories, loose terminals, warm faceplates, missing seals or covers.'],
+['h','Condition questions'],
+['c','Is there an earth?','At the meter or consumer unit find the main earthing terminal (MET): a thick green/yellow cable going to the supply.\nBad: no earth at all = C2 (C1 if any metalwork is live).'],
+['s','Type of earthing','TN-C-S (PME): earth connected to the supplier neutral; usually a label saying "PME".\nTN-S: earth clamped to the metal sheath or armour of the supply cable.\nTT: own earth rod in the ground, no earth from the supplier.',['TN-S','TN-C-S (PME)','TT','IT','Not found']],
+['c','Does it look safe?','Anything that could hurt someone right now – bare live parts, broken sockets, missing covers on the consumer unit.\nBad: that is C1. Make it safe straight away (with the client\'s agreement) and tell them in writing.'],
+['t','Roughly how old is it?','Clues: red/black wires = before 2006 (brown/blue after). Rubber or lead-covered cable = 60+ years old. Rewireable fuses = old fuse board. Look for dates on breakers or labels.'],
+['c','Damage and defects','Look for: cracked sockets or switches, loose accessories, missing covers, damaged cable sheath, cables crushed or nailed through.'],
+['c','Corrosion and external influences','Look for: rust on metal boxes, green corrosion on copper, water stains near electrics, accessories in damp or hot places, cables in direct sunlight, heavy dust.'],
+['c','Signs of overloading','Look for: brown or scorched sockets and plugs, melted plastic, burning smell, warm cables, adaptors and extension leads plugged into each other, breakers that keep tripping.'],
+['c','Wear and tear / environment','Look for: brittle or cracked insulation, worn flexes, accessories worked loose, damage from damp, heat or rodents.'],
+['c','Change of use of the building','Has the use changed since it was wired? e.g. house now rented to several people (HMO), garage now a bedroom, shop now a café. The old design may not suit the new use.'],
+['c','DIY or poor-quality work','Look for: wrong cable sizes, no grommets, joints wrapped in tape, sockets in odd places, mixed old and new colours with no warning label.'],
+['c','Existing installation can take the new work','(Minor works / additions only.) Before adding anything, check the earthing, bonding and the circuit you are connecting to are good enough. If not, tell the client in writing.'],
+['s','Suitable for continued use?','Your overall opinion after finishing everything.\nBad: any C1, C2 or FI means it is not satisfactory.',['Yes','Yes, after remedial work','No']]]},
+
+{id:'sup',t:'Supply & earthing details',m:'EVM',d:'Facts about the electricity coming in and how the installation is earthed. Most of these go on the front page of the certificate.',i:[
+['s','Earthing system','See "Type of earthing". Look at how the main earthing conductor connects to the supply.',['TN-S','TN-C-S (PME)','TT','IT']],
+['s','Live conductors','Normal house = single-phase 2-wire (line + neutral). Three lines + neutral = three-phase 4-wire.',['Single-phase 2-wire','Single-phase 3-wire','Three-phase 3-wire','Three-phase 4-wire']],
+['n','Nominal voltage','UK single-phase: 230 V. Three-phase: 400 V between lines.','V'],
+['n','Frequency','UK: 50 Hz.','Hz'],
+['n','Ze (external earth loop impedance)','Measured at the origin – see Live tests step 9.\nGood: below TN-S 0.8 Ω · TN-C-S 0.35 Ω · TT 21 Ω. These are the supplier\'s usual maximums. Higher – report it.','Ω'],
+['n','Ipf (prospective fault current)','Measured at the origin – see Live tests step 10. Write down the higher of the two readings.\nGood: lower than the kA rating printed on the breakers and consumer unit.','kA'],
+['t','Supplier fuse (BS / type / rating)','Printed on the supplier\'s fuse carrier, e.g. BS 88-3, 100 A. Do not open the cut-out – it belongs to the supplier.'],
+['s','Means of earthing','Distributor\'s facility = earth provided by the electricity company (TN-S or TN-C-S). Earth electrode = a rod in the ground (TT).',['Distributor\'s facility','Earth electrode']],
+['t','Earth electrode type & location','TT only, e.g. "rod, outside front wall". Check the clamp is tight, not rusty, and labelled.'],
+['n','Earth electrode resistance RA','TT only. See Dead tests step 7.\nGood: under 200 Ω (higher may not be stable). Also RA × RCD trip current must be 50 V or less, e.g. 30 mA RCD → RA under 1667 Ω.','Ω'],
+['t','Main switch (BS / poles / rating)','Printed on the main switch, e.g. BS EN 60947-3, 2-pole, 100 A.'],
+['t','Main earthing conductor (material / size)','The thick green/yellow cable from the MET to the supplier\'s earth. Usually 16 mm² copper in a house.'],
+['c','Main earthing conductor connected properly','Tight at both ends, not damaged, label fitted.'],
+['t','Main bonding conductor size','The green/yellow cables from the MET to the water and gas pipes. Usually 10 mm² copper (PME).'],
+['n','Main bonding continuity reading','How: MFT on low Ω, leads nulled. Test from the MET to each bonding clamp.\nGood: about 0.05 Ω or less.','Ω'],
+['h','Main bonding connected to (✓ connected · N/A no such pipe)'],
+['c','Water pipe','Clamp on the incoming water pipe, close to where it enters the building, before any branch. Plastic pipe all the way = N/A.'],
+['c','Gas pipe','Clamp within 600 mm of the gas meter, on the outlet side, before any branch.'],
+['c','Oil pipe','N/A if no oil supply.'],
+['c','Structural steel','Only if the building has a steel frame you can see. Usually N/A in houses.'],
+['c','Lightning protection','Only if the building has a lightning conductor. Usually N/A.'],
+['c','Other metal services coming in','e.g. metal heating pipes entering from outside. Usually N/A.']]},
+
+{id:'design',t:'Design checks (new work)',m:'EM',d:'Before you install anything new, check the design is right. These are what you sign for in the "Design" part of the EIC (or confirm for a Minor Works).',i:[
+['t','Description of the work','e.g. "New 32 A radial for garage sockets" or "Extra light point on front wall, spurred from hall lighting circuit".'],
+['n','Maximum demand of the installation','Add up the loads, allowing for diversity (not everything is on at once). The total must be within the supply fuse and main switch rating.','A'],
+['c','Existing circuit / supply can take the extra load','Check the circuit, consumer unit spare ways, main switch and supplier fuse can take the new load.\nBad: adding an electric shower to a 60 A supply fuse that is already busy.'],
+['c','Cable size right: Ib ≤ In ≤ Iz','Ib = design current (the load), In = breaker rating, Iz = what the cable can carry where it is installed (after allowing for insulation, grouping and heat).\nGood: e.g. 3 kW load = 13 A ≤ 16 A breaker ≤ 2.5 mm² cable rating.'],
+['c','Voltage drop OK','Long runs: check volt drop. Max 3% for lighting, 5% for other circuits (public supply).'],
+['c','Disconnection time will be met','Final circuits up to 63 A on TN systems must disconnect within 0.4 s. In practice: expected Zs (Ze + R1+R2) below the max Zs for the breaker.'],
+['c','30 mA RCD protection where required','Required for: sockets up to 32 A, outdoor equipment, bathrooms, cables in walls less than 50 mm deep (unless protected), lighting circuits in homes.'],
+['c','AFDD considered','Required in HMOs, high-rise residential, student blocks and care homes; recommended elsewhere. Record your decision.'],
+['c','Surge protection (SPD) fitted or risk-assessed','SPD should be fitted unless a risk assessment shows it isn\'t needed (443.4). Write down what you decided.'],
+['c','Equipment suits the location','IP rating for outdoors/bathrooms (IP44 or better outside, IP65+ if exposed to jets/heavy rain), UV-resistant cable outside, mechanical protection where it could be hit.'],
+['c','Cable routes planned in safe zones','Cables in walls run straight up/down or across from accessories, or are RCD protected. Avoid running in insulation where possible.'],
+['c','Earthing arrangement suits the job','e.g. EV chargers and outbuildings on PME need extra checks (may need an earth rod / TT or open-PEN protection).'],
+['s','Is the work notifiable? (England, Part P)','Notifiable: new circuits, consumer unit replacement, work in a bath/shower room zone, swimming pools/saunas. Not notifiable: adding sockets/lights to an existing circuit (outside special locations), like-for-like replacements.',['Yes – notify via my scheme within 30 days','No']],
+['c','DNO told if needed','EV chargers, heat pumps, solar panels and batteries usually need the electricity supplier (DNO) told – "connect and notify". N/A for most other jobs.'],
+['t','Departures from BS 7671','Normally "None". If you design something that departs from BS 7671, write what and why – it must be no less safe.']]},
+{id:'intake',t:'Look: intake, other supplies, earthing',m:'EVM',d:'Look at – do not touch – the supplier\'s equipment. Then check the earthing and bonding you can see.',i:[
+['h','Supplier\'s equipment (look only)'],
+['c','Supply cable, cut-out and seals','Look for: cracked cut-out case, scorch marks, broken seals, damaged supply cable. You do not repair these – report them to the supplier.'],
+['c','Meter tails','The thick cables from the meter to the main switch, usually 25 mm².\nGood: not damaged, sheathed, clamped, no sign of heat.'],
+['c','Meter and isolator switch','Meter case not damaged. If there is a red isolator switch between the meter and the consumer unit, it is fixed securely.'],
+['c','Client told about any supplier equipment problems','They need to contact the supplier (DNO) to fix it.'],
+['h','Other supplies (solar panels, battery, generator)'],
+['c','A way to switch off the other supply','Solar panels and batteries must have their own isolator. N/A if none fitted.'],
+['c','Warning labels for the other supply','Labels at the meter, consumer unit and isolator saying there is more than one supply. N/A if none.'],
+['h','Earthing & bonding'],
+['c','Earthing conductor big enough','Usually 16 mm² in a house. A thin one (e.g. 6 mm²) on PME is probably too small – note it.'],
+['c','Earth and bonding clamps tight and reachable','Clamps tight, no rust or green corrosion, you can get to them to check.'],
+['c','Bonding cables big enough','Usually 10 mm² on PME. Older homes may have 6 mm² – note it and check with your supervisor which code to give.'],
+['c','Bonding clamps in the right place','What to do: follow each bonding cable to its clamp.\nGood: water clamp close to where the pipe enters the building; gas clamp within 600 mm of the meter outlet; both before any branch (tee) in the pipe.\nBad: clamp after a branch, on a plastic section, or far from the point of entry.'],
+['c','Bonding connected properly','Good: correct BS 951 clamp, tight, clean metal under it, cable not broken at the clamp, label fitted.\nBad: wire wrapped round the pipe, painted-over or rusty clamp, loose clamp.'],
+['c','Bonding cables still protected','Good: cables clipped, not hanging loose, protected where they could be knocked or crushed (e.g. under floors, by the meter).\nBad: cut, crushed or pulled-tight cables.'],
+['c','Earth labels fitted','Every earth and bonding clamp needs the label "Safety electrical connection – do not remove".'],
+['c','Supplementary bonding where needed','Extra bonding cables joining metal pipes in a bathroom.\nGood: can be left out if every circuit in the room has a 30 mA RCD, and the pipes are connected to the main bonding. ✓ if correct or not needed.']]},
+
+{id:'cu',t:'Look: consumer unit / fuse board',m:'EVM',d:'Take the cover off only after safe isolation. Check the box first, then everything inside it.',i:[
+['c','Space and access','You can get to it easily and safely – not blocked or buried in a cupboard.'],
+['c','Fixed firmly, not damaged','Firmly fixed to the wall, no cracks, cover and door fit properly.'],
+['c','No gaps a finger could get into','Unused ways have blanks fitted. Front: you can\'t touch anything live with a finger. Top: no gap a wire could get through (bigger than 1 mm).'],
+['c','Metal consumer unit (homes)','Since 2016, new consumer units in homes must be metal (non-combustible). An older plastic one isn\'t automatically dangerous – just note it.'],
+['c','Suitable for where it is','Not in a bathroom, not exposed to water, heat or damp.'],
+['c','Main switch works','Switch it off and on. It must cut both line and neutral.'],
+['c','Breakers and RCDs switch off and on','Operate each one by hand.\nGood: clean click, not loose, not stuck.'],
+['c','Circuits labelled','Every breaker labelled (e.g. "Kitchen sockets") and a circuit chart inside the door.'],
+['c','RCD test notice','Label telling the user to press the RCD test button regularly (every 6 months).'],
+['c','Next inspection label','Label showing when the next inspection is due.'],
+['c','Other warning labels','e.g. "mixed wiring colours" where old red/black meets new brown/blue; dual supply label for solar.'],
+['c','Breakers match the board','Breakers should be the same make as the consumer unit. Mixing makes is not allowed unless the manufacturer says so.'],
+['c','Breakers and fuses on the line only','Single-pole breakers and fuses must be on the line (brown or red), never on the neutral.'],
+['c','Cables protected where they enter','Grommets or glands where cables go into the box. No sharp edges cutting into cables.'],
+['c','Cables of one circuit go in through the same hole','In a metal consumer unit, line and neutral of the same circuit must enter together. If not, the metal can heat up.'],
+['c','RCD used where breakers alone can\'t clear a fault','Needed where Zs is too high for the breaker, e.g. TT systems always need an RCD.'],
+['c','30 mA RCD protection where required','Required for sockets, bathrooms, cables hidden in walls and lighting in homes. Look for RCD or RCBO devices marked 30 mA.'],
+['c','Surge protection (SPD)','A device marked SPD. Green window = OK, red = needs replacing. If none is fitted, note it – the client can decide.'],
+['c','Arc fault devices (AFDD) where required','Required on socket circuits in HMOs, flats in buildings over 18 m, student blocks and care homes. Recommended elsewhere. N/A in most houses.'],
+['c','Connections tight, no heat damage','Check terminals are tight. Look for blackening, melted plastic, brown or brittle cable ends.'],
+['h','Isolation & switching devices (main switch, isolators, fused spurs, cooker switch)'],
+['c','Single-pole devices in the line only','What to do: with the polarity test, check single-pole switches and fuses break the line (brown/red).\nBad: a single-pole switch or fuse in the neutral – the equipment stays live when switched off.'],
+['c','Stays in the off position','What to do: switch it off and give it a light knock.\nGood: it stays off and can\'t switch back on by itself (vibration, gravity or a loose toggle).'],
+['c','Can be locked off','What to do: try your lock-off kit on it.\nGood: it can be locked off (padlock or lock-off device), or it is in a lockable room/enclosure, so nobody can switch it on while you work.'],
+['c','Suitably rated','What to do: read the rating on the device.\nGood: rating (A) is at least the load or breaker it serves, e.g. 45 A cooker switch for a 32 A cooker circuit; 100 A main switch for a 100 A supply.\nBad: device smaller than the circuit, or signs of heat on it.']]},
+
+{id:'fc',t:'Look: wiring, sockets & lights',m:'EVM',d:'Check the wiring and every accessory you can reach. Open up a good sample of sockets, switches and lights (more if you find problems).',i:[
+['c','Wires the right colours','Brown = line, blue = neutral, green/yellow = earth (older: red = line, black = neutral). A blue or black used as a switch line must have brown or red sleeving.'],
+['c','Cables fixed properly','Cables must be clipped and supported so they won\'t fall down in a fire.\nGood: metal clips or fire-rated supports.\nBad: cables held up only by plastic trunking or cable ties.'],
+['c','Cable insulation in good condition','Bad: cracks, crumbling, brittle or bare copper. Old rubber cable crumbles – usually needs replacing.'],
+['c','Single wires inside conduit or trunking','Single wires with no outer sheath must always be inside conduit or trunking, never loose.'],
+['c','Conduit and trunking in good condition','Lids on, not broken, fixed properly.'],
+['c','Connections done properly','Good: no bare copper outside the terminal, no cut strands, earth sleeved green/yellow, terminals tight.'],
+['c','Cable size suits the load','Typical: ring 2.5 mm² on 32 A · lights 1.0 or 1.5 mm² on 6 A · cooker 6 mm² on 32 A · 9–10 kW shower 10 mm² on 40–45 A. Cable buried in loft insulation can carry less current.'],
+['c','Breaker size suits the cable','The breaker must protect the cable: its rating must not be bigger than the cable can carry.\nBad: e.g. 1.5 mm² cable on a 32 A breaker.'],
+['c','Breaker will trip fast enough on a fault','You prove this with your Zs readings – measured Zs must be below the max Zs for that breaker (see the circuit schedule).'],
+['c','Every circuit has an earth','Old lighting circuits often have no earth wire. Check at switches and light fittings.\nBad: metal fittings or switches on a circuit with no earth.'],
+['c','Wiring suits the conditions','Outside: armoured cable (SWA) or cable in conduit, protected from damage, water and sunlight.'],
+['c','Hidden cables in safe zones or RCD protected','Cables in walls should run straight up/down or straight across from an accessory (safe zones), or have 30 mA RCD protection.'],
+['c','Cables in metal-stud walls protected','In metal-framed walls cables need 30 mA RCD protection or an earthed metal covering.'],
+['c','30 mA RCD on sockets (up to 32 A)','Required on socket circuits (current rules). Older installations without it – note it.'],
+['c','30 mA RCD for anything used outdoors','Garden sockets, outdoor equipment, sockets likely to power things outside.'],
+['c','30 mA RCD on lighting in homes','Required for lighting circuits in dwellings (current rules).'],
+['c','Fire stopping','Where cables pass through fire walls or ceilings between flats or floors, the hole must be sealed.'],
+['c','TV / data cables kept apart from mains','Kept apart, or in trunking with a divider.'],
+['c','Kept apart from other services','Cables not touching hot pipes or resting on gas pipes. Keep at least 150 mm from gas meters.'],
+['c','Cables enter boxes properly','Outer sheath goes inside the box or accessory. Grommets used in metal back boxes.'],
+['c','Condition of sockets, switches and spurs','Open a sample.\nBad: loose terminals, scorching, cracked faceplates, missing screws.'],
+['c','Accessories suit the location','Outdoors and in wet areas: weatherproof (IP-rated) accessories.'],
+['c','Switches cut the line','Light switches must switch the line (brown or red), not the neutral. Proved by your polarity test.'],
+['c','Joints can be reached','Junction boxes must be accessible, unless they use maintenance-free connectors (marked MF).'],
+['c','Lights clear of anything that could burn','Downlights not covered by insulation unless rated for it. Hot lamps away from curtains and wood.']]},
+
+{id:'spec',t:'Look: bathrooms & special locations',m:'EVM',d:'Bathrooms have extra rules because wet skin and electricity are dangerous together. Mark any special location that is not there as N/A.',i:[
+['h','Bath / shower rooms'],
+['c','30 mA RCD on every bathroom circuit','Every circuit in or passing through the bathroom: lights, shower, fan, towel rail.'],
+['c','Shaver socket is the right type','Only a proper shaver supply unit (BS EN 61558-2-5) – not a normal socket.'],
+['c','Normal sockets at least 2.5 m from the bath or shower','A 13 A socket is only allowed in a bathroom if it is more than 2.5 m from zone 1 (the area above the bath or shower tray).'],
+['c','Supplementary bonding correct','See "Supplementary bonding" in the earthing section. ✓ if fitted correctly or not needed.'],
+['c','Equipment waterproof enough for its zone','Look for the IP rating on fans, lights and showers.\nGood: zones 1 and 2 at least IPX4 (IPX5 where water jets are used for cleaning).'],
+['c','Extra-low voltage (12 V) items correct','The transformer must be outside zones 0 and 1. N/A if none.'],
+['h','Special locations (usually N/A in a house)'],
+['c','Swimming pools / hot tubs (702)',''],['c','Saunas (703)',''],['c','Construction sites (704)',''],['c','Farms (705)',''],
+['c','Caravan / camping parks (708)',''],['c','Solar panels (712)',''],['c','Outdoor lighting (714)',''],['c','EV car charger (722)',''],['c','Battery storage (Chapter 82)','']]},
+
+{id:'dead',t:'Dead tests (power off, in this order)',m:'EVM',d:'Power OFF and proven dead. Do the tests in this order – each one proves something the next one relies on. Write each circuit\'s readings in the Schedule of test results.',i:[
+['c','1. Earth continuity (R1+R2)','Why: proves the earth is connected all the way to every point.\nHow: MFT on low Ω, leads nulled. At the consumer unit, link that circuit\'s line and earth together. At each socket, switch and light, test between L and E. The highest reading is R1+R2.\nGood: low, steady readings. You use R1+R2 later to check Zs.'],
+['c','2. Ring circuit continuity','Why: proves the ring is one complete loop with no breaks.\nHow: 1) At the consumer unit separate the two ends. Measure end to end: L to L (r1), N to N (rn), E to E (r2). 2) Join L of one end to N of the other end (and the other way round). Test L–N at every socket. 3) Do the same joining L and E. Test L–E at every socket – the highest reading is R1+R2.\nGood: r1 and rn within 0.05 Ω of each other. r2 about 1.67 × r1 (2.5/1.5 cable). Readings at every socket about the same.'],
+['c','3. Insulation resistance','Why: proves the insulation isn\'t leaking to earth or between wires.\nHow: disconnect sensitive equipment first. Switch on all breakers and light switches. MFT on MΩ at 500 V. Test L and N joined together to E, then L to N.\nGood: 1 MΩ is the minimum, but investigate anything under 2 MΩ. Healthy circuits usually read over 200 MΩ.'],
+['n','Whole installation reading (L+N to E)','Optional: one test of the whole installation at the main switch.','MΩ'],
+['c','4. SELV / PELV / separated circuits','Only for extra-low voltage or isolating transformer circuits: test at 250 V, minimum 0.5 MΩ. Usually N/A.'],
+['c','5. Insulation of floors and walls','Special locations only. Nearly always N/A.'],
+['c','6. Polarity','Why: proves switches and breakers are on the line, and sockets are wired the right way round.\nHow: use your R1+R2 test from step 1. A reading at a switch means the switch is on the line. Check the line is on the right terminal at sockets, and on the centre pin of screw (ES) lamp holders.'],
+['c','7. Earth rod resistance (TT only)','How: isolate the installation. Disconnect the earthing conductor from the MET. Use the loop tester between the incoming line and the earth rod. Reconnect the earth afterwards.\nGood: under 200 Ω, and RA × RCD trip current 50 V or less. N/A if not TT.']]},
+
+{id:'live',t:'Live tests (power on)',m:'EVM',d:'Only after every dead test has passed. The power is on now: use GS38 leads and keep your fingers behind the guards.',i:[
+['c','All dead tests passed','Bad: never switch on if insulation or continuity failed – fix the fault first.'],
+['c','8. Supply polarity at the origin','Check the incoming line and neutral are not swapped. Your MFT shows this when you test Ze.'],
+['c','9. Ze at the origin','How: isolate, then disconnect the main earthing conductor from the MET (so other earth paths don\'t lower the reading). Test L–E at the supply side of the main switch. RECONNECT the earth before switching back on.\nGood: below TN-S 0.8 Ω · TN-C-S 0.35 Ω · TT 21 Ω.'],
+['c','10. Prospective fault current','How: at the origin, MFT on PFC. Test L–N (PSCC) and L–E (PEFC). Write down the higher one. For three-phase, double the single-phase reading (rule of thumb).\nGood: lower than the kA rating of the breakers (usually 6 kA) and consumer unit (usually 16 kA).'],
+['c','11. Earth fault loop impedance (Zs)','How: at the furthest point of each circuit, test L–E (use the no-trip setting on RCD circuits). Or work it out: Zs = Ze + (R1+R2).\nGood: below 80% of the max Zs shown in the circuit schedule (cables run hotter in use, so the reading goes up).'],
+['c','12. Phase rotation (three-phase only)','Check L1, L2 and L3 are in the right order with a phase rotation tester. N/A for single-phase.'],
+['c','13. RCD test','How: test at the RCD or at a socket it protects, at 1 × its trip current (e.g. 30 mA).\nGood: trips within 300 ms (normal type), or between 130 and 500 ms (S-type / time-delayed). Then press its test button – it must trip.'],
+['c','14. AFDD test button','Press the test button – it must trip. N/A if none fitted.'],
+['c','15. Everything works','Operate the main switch, isolators, switches, controls and interlocks (cooker switch, shower pull-cord, fan isolator).'],
+['c','16. Voltage drop','Only for very long circuits. Max 3% for lighting and 5% for other circuits (about 6.9 V and 11.5 V at 230 V). Usually checked by calculation. Otherwise N/A.'],
+['c','17. SPD indicator','Green = working, red = needs replacing. N/A if none fitted.']]},
+
+{id:'cct',t:'Schedule of test results (circuits)',m:'EVM',custom:'cct'},
+{id:'obs',t:'Observations & defects',m:'EVM',custom:'obs'},
+
+{id:'done',t:'Finish & hand over',m:'EVM',d:'Leave everything safe and put back the way you found it, then complete the paperwork.',i:[
+['c','All earths and bonding you removed are reconnected','Especially the main earthing conductor after the Ze test. Double-check it.'],
+['c','Sensitive equipment and SPDs reconnected',''],
+['c','Covers, blanks and barriers refitted','No gaps in the consumer unit, all accessory covers back on.'],
+['c','Circuit chart filled in and fixed at the consumer unit',''],
+['c','Labels fitted','RCD test notice, next inspection label, earth labels, dual supply label if needed.'],
+['c','Anything dangerous made safe','Any C1 made safe (with the client\'s agreement), or a danger notice given in writing.'],
+['c','Certificate completed','New work: EIC with design, construction and inspection signatures. Periodic: EICR with overall assessment. Small additions: Minor Works certificate.'],
+['s','Recommended next inspection','Use the Quick reference table in the Summary. Shorten it if the condition is poor.',['3 months','1 year','3 years','5 years','10 years']],
+['c','Original given to the person who ordered the work','Keep a copy yourself.'],
+['c','Building Control notified (if notifiable)','New circuits, consumer unit changes and work in bathrooms are notifiable. Done through your competent person scheme, within 30 days. N/A for periodic inspections.'],
+['c','Client talked through results','Explain any defects and what the codes mean.'],
+['c','Photos and copy kept','Photos of defects and the consumer unit protect you later.']]},
+
+{id:'sum',t:'Summary & quick reference',m:'EVM',custom:'sum'}
+];
+
+/* Circuit fields: [key, label, type, wide, options, placeholder] */
+const CF=[['g','Circuit'],['no','Circuit no.','t'],['desc','What it supplies','t',1,0,'e.g. Kitchen sockets'],
+['wt','Cable type','s',0,['T&E','Singles in conduit','SWA','FP200','MICC','Flex','Other']],
+['ref','Install method','s',0,['A','B','C','D','100','101','102','103','E','F']],['pts','No. of points','n',0,0,'e.g. 8'],
+['live','Live wire mm²','n',0,0,'e.g. 2.5'],['cpc','Earth wire mm²','n',0,0,'e.g. 1.5'],
+['g','Breaker / fuse'],['dt','Device','s',0,['MCB B','MCB C','MCB D','RCBO B','RCBO C','RCBO D','BS 88 fuse','BS 1361 fuse','BS 3036 fuse']],
+['In','Rating A','n',0,0,'e.g. 32'],['ka','Breaking kA','n',0,0,'e.g. 6'],['mz','Max Zs Ω','n',0,0,'auto'],
+['rcd','RCD type','s',0,['None','AC','A','F','B','S-type']],['idn','RCD mA','n',0,0,'e.g. 30'],
+['g','Continuity (dead)'],['r1','Ring r1 Ω','n',0,0,'ring only'],['rn','Ring rn Ω','n',0,0,'ring only'],['r2','Ring r2 Ω','n',0,0,'ring only'],
+['r12','R1+R2 Ω','n',0,0,'e.g. 0.42'],['R2','R2 Ω','n',0,0,'if used'],
+['g','Insulation resistance (dead)'],['tv','Test voltage','s',0,['250','500','1000']],['ll','L–N MΩ','t',0,0,'e.g. >200'],['le','L+N to E MΩ','t',0,0,'e.g. >200'],
+['g','Live tests'],['pol','Polarity','s',0,['✓','✗']],['zs','Zs measured Ω','n',0,0,'e.g. 0.78'],['rt','RCD trip ms','n',0,0,'e.g. 24'],
+['rb','RCD button','s',0,['✓','✗','N/A']],['ab','AFDD button','s',0,['✓','✗','N/A']],
+['rem','Remarks','t',1]];
+const FIELDHELP=[
+['Install method','How the cable is run: A/B = in conduit or trunking, C = clipped direct, 100–103 = in a loft or stud wall near insulation, D = buried. Affects how much current the cable can carry.'],
+['Device & rating','Read it off the breaker, e.g. "B32" = MCB type B, 32 A. Pick it here and the max Zs fills in by itself.'],
+['Breaking kA','The number in a small box on the breaker, e.g. 6000 = 6 kA.'],
+['Max Zs','The highest Zs at which that breaker still trips fast enough. Filled in for you for B, C and D breakers. For fuses, look it up in BS 7671 Tables 41.2 / 41.4 (or ask).'],
+['r1, rn, r2','Ring circuits only – the end-to-end readings from dead test 2. Leave blank for radial circuits.'],
+['R1+R2','Highest reading of line + earth from dead test 1 (or test 2 for rings).'],
+['Insulation resistance','Readings from dead test 3. If the tester shows ">299" or similar, type exactly that.'],
+['Zs measured','From live test 11. Compare with max Zs – the colour tags below each circuit do this for you.'],
+['RCD trip ms','From live test 13, at 1 × the RCD\'s rated current.']];
+
+
+const HQ=(t)=>`<button type="button" class="hq" data-hq="1" aria-label="Help" aria-expanded="false">?</button><span class="hpop" hidden>${esc(t)}</span>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hq]');if(!b)return;e.preventDefault();const pop=b.nextElementSibling;const show=pop.hidden;pop.hidden=!show;b.setAttribute('aria-expanded',show);b.classList.toggle('on',show)});
+const RCD_EXPLAIN='<b>RCD</b> = a wider switch with a Test button that protects a GROUP of circuits (all the breakers next to it) against earth leakage – it stops a deadly shock. It does NOT protect against overload, so each circuit still needs its own MCB.<br><b>RCBO</b> = an MCB and an RCD in one small breaker. It protects ONE circuit against overload, short circuit AND earth leakage. It has its own Test button and shows e.g. "B32 30 mA".<br><b>Which is better?</b> RCBO: a fault only switches off that one circuit. RCD: one fault can switch off half the house – cheaper but more annoying.<br><b>RCD fused spur / RCD socket</b> = protects just one item when you can\'t change the board.<br><b>Type letters</b> (printed on it): AC – old, avoid for new work · <b>A</b> – the normal choice today · F – for inverter appliances (some washing machines, heat pumps) · B – EV chargers without DC detection, some solar/battery systems (follow the maker).<br><b>TT system</b> (earth rod)? RCD protection is always needed – often a 100 mA time-delayed (S-type) main RCD plus 30 mA RCBOs.';
+/* ================= CODES & KIT GUIDE ================= */
+const GY=id=>`<defs><pattern id="gy${id}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="8" fill="#2e9e4a"/><rect x="4" width="4" height="8" fill="#f2c200"/></pattern></defs>`;
+const SV=(vb,body,label)=>{const[x,y,w,h]=vb.split(' ').map(Number);vb=`${x-45} ${y-4} ${w+90} ${h+8}`;return`<svg class="kitsvg" viewBox="${vb}" role="img" aria-label="${label}">${body}</svg>`};
+const T=(x,y,t,a='middle',s=9,c='currentColor',w=600)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${s}" font-weight="${w}" fill="${c}">${t}</text>`;
+const LBL=(x1,y1,x2,y2,t,a)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--mute)" stroke-width="1"/><circle cx="${x1}" cy="${y1}" r="2" fill="var(--mute)"/>${T(x2+(a==='end'?-3:3),y2+3,t,a||'start',8.5)}`;
+/* one breaker module drawn at x,y (w=18,h=46) */
+const MOD=(x,y,{rating='B32',toggle=true,test=false,w=18,col='#fff',on=true})=>`<g><rect x="${x}" y="${y}" width="${w}" height="46" rx="2" fill="${col}" stroke="#555" stroke-width="1"/>
+ <rect x="${x+w/2-4}" y="${y+(on?8:20)}" width="8" height="14" rx="1.5" fill="#222"/>${T(x+w/2,y+40,rating,'middle',6.5,'#222',700)}
+ ${test?`<rect x="${x+w-8}" y="${y+27}" width="6" height="5" rx="1" fill="#f2c200" stroke="#555" stroke-width=".6"/>${T(x+w-5,y+31.3,'T','middle',4.5,'#222',800)}`:''}</g>`;
+
+const KIT=[
+{id:'cu',n:'Consumer unit (fuse board)',svg:()=>SV('0 0 260 170',`<rect x="10" y="20" width="240" height="110" rx="6" fill="#f4f4f2" stroke="#888" stroke-width="1.5"/><rect x="18" y="38" width="224" height="62" rx="2" fill="#ddd" stroke="#999"/>
+ ${MOD(22,46,{rating:'100A',w:26,col:'#d8343a'})}${MOD(52,46,{rating:'SPD',w:18,col:'#e9e9e9'})}${MOD(74,46,{rating:'30mA',w:32,test:true,col:'#eef3ff'})}
+ ${MOD(110,46,{rating:'B32'})}${MOD(130,46,{rating:'B32'})}${MOD(150,46,{rating:'B6'})}${MOD(170,46,{rating:'B16',on:false})}${MOD(192,46,{rating:'B40',w:20,test:true,col:'#fff7e6'})}${MOD(214,46,{rating:'B6',w:20,test:true,col:'#fff7e6'})}
+ <rect x="20" y="108" width="100" height="16" rx="2" fill="#fff" stroke="#bbb"/>${T(70,119,'Circuit chart','middle',7,'#444')}<rect x="126" y="108" width="114" height="16" rx="2" fill="#fff6c2" stroke="#d1b200"/>${T(183,119,'RCD test label','middle',7,'#444')}
+ ${LBL(35,46,35,12,'Main switch')}${LBL(61,46,70,4,'SPD')}${LBL(90,46,104,12,'RCD')}${LBL(140,46,150,4,'MCBs')}${LBL(214,46,214,12,'RCBOs','end')}${LBL(180,92,178,150,'Off / tripped')}`,'Consumer unit with main switch, surge device, RCD, MCBs and RCBOs'),
+ what:'The board where the supply is split into circuits. Holds the main switch, the protective devices (MCBs, RCDs, RCBOs) and sometimes a surge protector (SPD).',
+ check:'Cover on and screwed, no missing blanks (gaps = C1/C2), non-combustible (metal) in homes, circuit chart and RCD test label present, nothing scorched or warm, no signs of overheating.'},
+{id:'mcb',n:'MCB – miniature circuit breaker',svg:()=>SV('0 0 200 140',`<rect x="70" y="14" width="44" height="112" rx="4" fill="#fff" stroke="#555" stroke-width="1.5"/><rect x="83" y="30" width="18" height="34" rx="3" fill="#222"/>${T(92,82,'B32','middle',14,'#222',800)}${T(92,98,'6000','middle',8,'#444')}<rect x="80" y="104" width="24" height="10" fill="none" stroke="#444"/>${T(92,112,'3','middle',7,'#444')}
+ ${LBL(101,40,140,30,'Toggle: up = on')}${LBL(110,78,140,72,'Type + rating')}${LBL(84,82,26,66,'B = curve','end')}${LBL(104,98,140,100,'6000 = 6 kA')}${LBL(80,109,26,110,'Energy class','end')}`,'MCB with toggle and B32 rating'),
+ what:'Protects ONE circuit against overload and short circuit. The letter is the curve (B for homes, C/D for motors), the number is the amps (B6 lights, B16 immersion, B32 sockets, B40 cooker/shower).',
+ check:'Rating suits the cable size, one cable per terminal unless the maker allows two, tight terminals, correct type for the load. Zs must be below the max for that MCB.'},
+{id:'rcd',n:'RCD – residual current device',svg:()=>SV('0 0 200 140',`<rect x="56" y="14" width="76" height="112" rx="4" fill="#eef3ff" stroke="#555" stroke-width="1.5"/><rect x="72" y="30" width="18" height="34" rx="3" fill="#222"/><rect x="100" y="38" width="20" height="16" rx="3" fill="#f2c200" stroke="#555"/>${T(110,50,'T','middle',11,'#222',800)}
+ ${T(94,84,'63A','middle',12,'#222',800)}${T(94,98,'30mA','middle',11,'#2563c9',800)}${T(94,112,'Type A','middle',8,'#444')}
+ ${LBL(120,46,150,30,'Test button')}${LBL(90,96,150,98,'Trip current 30 mA')}${LBL(80,84,24,84,'Max load','end')}${LBL(80,110,24,118,'Type (A/AC/F/B)','end')}`,'RCD with test button and 30mA rating'),
+ what:'Wider (2-module) device with a T test button. Protects a GROUP of circuits against earth leakage – it trips in milliseconds and stops a deadly shock. It does NOT protect against overload, so each circuit still needs an MCB.',
+ check:'Trip time at 1× rated (30 mA) ≤ 300 ms (≤ 40 ms at 5× for additional protection). Test button works. Type A or better for modern loads (AC is not suitable for many appliances).'},
+{id:'rcbo',n:'RCBO – RCD + MCB in one',svg:()=>SV('0 0 200 140',`<rect x="66" y="14" width="44" height="112" rx="4" fill="#fff7e6" stroke="#555" stroke-width="1.5"/><rect x="79" y="28" width="18" height="30" rx="3" fill="#222"/><rect x="92" y="66" width="12" height="11" rx="2" fill="#f2c200" stroke="#555"/>${T(98,75,'T','middle',8,'#222',800)}${T(84,92,'B32','middle',11,'#222',800)}${T(88,106,'30mA','middle',9,'#2563c9',800)}
+ <path d="M100 126 q10 8 30 8" stroke="#3a6ea5" stroke-width="2" fill="none"/>${T(140,136,'neutral flying lead','start',7.5)}
+ ${LBL(104,72,140,62,'Test button')}${LBL(84,92,26,86,'MCB part','end')}${LBL(88,106,26,110,'RCD part','end')}`,'RCBO module with test button'),
+ what:'One-circuit device that does BOTH jobs: overload/short-circuit protection (MCB) AND earth-leakage protection (RCD). A fault on one circuit only switches off that circuit.',
+ check:'Same as an MCB (rating, Zs) plus an RCD trip-time test on each one. Neutral lead connected to the neutral bar. Test button works.'},
+{id:'spd',n:'SPD – surge protection device',svg:()=>SV('0 0 200 140',`<rect x="72" y="14" width="44" height="112" rx="4" fill="#e9e9e9" stroke="#555" stroke-width="1.5"/><rect x="80" y="26" width="28" height="18" rx="2" fill="#1f8a44"/>${T(94,38,'OK','middle',9,'#fff',800)}${T(94,64,'SPD','middle',12,'#222',800)}${T(94,80,'Type 2','middle',8,'#444')}
+ ${LBL(108,35,140,30,'Window: green OK')}${LBL(108,35,140,48,'red = replace')}`,'Surge protection device with green indicator'),
+ what:'Protects equipment from voltage spikes (lightning, switching). Has a window that shows green when OK and red when it needs replacing.',
+ check:'Indicator green, protected by its own breaker, short connecting leads. Missing SPD in an older install is usually a C3 (improvement).'},
+{id:'met',n:'Main earthing terminal (MET)',svg:()=>SV('0 0 220 140',GY('met')+`<rect x="40" y="56" width="140" height="22" rx="3" fill="#c9a227" stroke="#6b5a12"/>${[0,1,2,3,4].map(i=>`<circle cx="${58+i*26}" cy="67" r="5" fill="#eee" stroke="#555"/>`).join('')}
+ <path d="M58 56 V18" stroke="url(#gymet)" stroke-width="9"/><path d="M84 56 V30 H200" stroke="url(#gymet)" stroke-width="6" fill="none"/><path d="M110 78 V124 H200" stroke="url(#gymet)" stroke-width="6" fill="none"/><path d="M136 78 V108" stroke="url(#gymet)" stroke-width="5"/>
+ ${T(58,13,'Earthing conductor → supply')}${T(204,33,'Gas bonding','start',8.5)}${T(204,127,'Water bonding','start',8.5)}${T(140,118,'CPCs from board','start',8.5)}<rect x="40" y="84" width="60" height="12" fill="#fff" stroke="#bbb"/>${T(70,93,'Safety label','middle',6.5,'#444')}`,'Main earthing terminal with earthing and bonding conductors'),
+ what:'The brass block where everything earthed meets: the earthing conductor to the supplier\'s earth, the main bonding to gas and water, and the earth from the consumer unit.',
+ check:'Earthing conductor present and right size (usually 16 mm² in homes), all connections tight, "Safety electrical connection – do not remove" label. No earth = C2 (or C1 if metalwork is live).'},
+{id:'bond',n:'Main bonding clamp (gas / water)',svg:()=>SV('0 0 220 140',GY('bd')+`<rect x="30" y="20" width="26" height="110" rx="6" fill="#d4a017" stroke="#8a6a0a"/>${T(43,14,'Gas pipe')}<rect x="24" y="62" width="38" height="18" rx="2" fill="#bbb" stroke="#555"/><rect x="62" y="64" width="34" height="14" rx="2" fill="#fff" stroke="#888"/>${T(79,73,'⚠ label','middle',6,'#222')}
+ <path d="M62 71 H96 Q130 71 130 110 V130" stroke="url(#gybd)" stroke-width="7" fill="none"/>${T(136,120,'10 mm² green/yellow','start',8.5)}${T(136,131,'→ main earth (MET)','start',8.5)}
+ ${LBL(43,70,110,30,'BS 951 clamp within 600 mm of the meter')}`,'Bonding clamp on gas pipe'),
+ what:'Connects incoming metal gas, water or oil pipes to the main earth, so they can\'t become live at a different voltage from other metalwork.',
+ check:'Clamp on clean pipe within 600 mm of the meter (before any branch), 10 mm² cable, label attached, tight. Missing main bonding = C2.'},
+{id:'cutout',n:'Cut-out (service head) & meter tails',svg:()=>SV('0 0 220 150',`<rect x="20" y="40" width="60" height="90" rx="4" fill="#222" stroke="#000"/><rect x="30" y="60" width="40" height="34" rx="2" fill="#444"/>${T(50,80,'100A','middle',9,'#fff',800)}<circle cx="34" cy="50" r="3" fill="#c00"/>${T(50,124,'DNO seal','middle',7,'#bbb')}
+ <rect x="120" y="30" width="70" height="60" rx="4" fill="#f4f4f2" stroke="#888"/><rect x="132" y="42" width="46" height="16" fill="#cde"/>${T(155,54,'00012345','middle',8,'#222',700)}${T(155,80,'Meter','middle',8,'#444')}
+ <path d="M70 120 Q100 130 130 90" stroke="#7b4a12" stroke-width="5" fill="none"/><path d="M60 128 Q100 140 145 90" stroke="#1f5fbf" stroke-width="5" fill="none"/><path d="M178 90 V140" stroke="#7b4a12" stroke-width="5"/><path d="M188 90 V140" stroke="#1f5fbf" stroke-width="5"/>
+ ${T(50,32,'Cut-out (main fuse)')}${T(196,145,'tails to board','end',8)}`,'Supplier cut-out with main fuse and meter tails'),
+ what:'The supplier\'s (DNO) sealed box with the main fuse, then the meter, then the meter tails (thick brown and blue cables) to your consumer unit. You must NOT open the cut-out.',
+ check:'Note the fuse rating (e.g. 100 A) and earthing type (TN-C-S/PME, TN-S, TT). Tails 25 mm² usually, sheathed and supported. Damage or scorching = report to the DNO.'},
+{id:'socket',n:'Socket outlet – front & back',svg:()=>SV('0 0 260 140',`<rect x="10" y="20" width="110" height="100" rx="8" fill="#fff" stroke="#999" stroke-width="1.5"/><rect x="40" y="38" width="12" height="20" rx="1" fill="#333"/><rect x="24" y="74" width="20" height="10" rx="1" fill="#333"/><rect x="62" y="74" width="20" height="10" rx="1" fill="#333"/><rect x="92" y="34" width="14" height="10" rx="2" fill="#d8343a"/>${T(46,32,'E','middle',8)}${T(34,98,'N','middle',8)}${T(72,98,'L','middle',8)}${T(99,56,'switch','middle',7)}
+ ${GY('sk')}<rect x="140" y="20" width="110" height="100" rx="8" fill="#f4f4f2" stroke="#999" stroke-width="1.5"/><rect x="158" y="40" width="18" height="12" fill="#c9a227"/><rect x="214" y="40" width="18" height="12" fill="#c9a227"/><rect x="186" y="84" width="18" height="12" fill="#c9a227"/>
+ ${T(167,36,'L','middle',8)}${T(223,36,'N','middle',8)}${T(195,80,'E','middle',8)}<path d="M167 52 V112" stroke="#7b4a12" stroke-width="4"/><path d="M223 52 V112" stroke="#1f5fbf" stroke-width="4"/><path d="M195 96 V112" stroke="url(#gysk)" stroke-width="4"/>${T(65,134,'Front','middle',9)}${T(195,134,'Back (terminals)','middle',9)}`,'Socket outlet front and back terminals'),
+ what:'Brown = Line (L), blue = Neutral (N), green/yellow = Earth (E). Earth pin at the top on the front.',
+ check:'Not damaged, firmly fixed, correct polarity, earth connected, no scorch marks, ring final continuity (r1, rn, r2). Broken with live parts showing = C1. Sockets likely to feed outdoor kit with no 30 mA RCD = C2.'},
+{id:'switch',n:'Light switch & ceiling rose',svg:()=>SV('0 0 260 140',`<rect x="15" y="20" width="90" height="90" rx="8" fill="#fff" stroke="#999" stroke-width="1.5"/><rect x="45" y="40" width="30" height="50" rx="4" fill="#eee" stroke="#aaa"/><path d="M45 65 H75" stroke="#aaa"/>${T(60,126,'Switch (plate)')}
+ <circle cx="190" cy="65" r="45" fill="#fff" stroke="#999" stroke-width="1.5"/><circle cx="190" cy="65" r="12" fill="#eee" stroke="#aaa"/><path d="M190 77 V110" stroke="#777" stroke-width="3"/><circle cx="190" cy="118" r="9" fill="#fff6c2" stroke="#999"/>${T(190,136,'Ceiling rose + pendant')}`,'Light switch and ceiling rose'),
+ what:'Switch turns the light on and off by breaking the line conductor. Ceiling rose connects the lighting circuit to the pendant flex.',
+ check:'Switches only break the line (polarity), metal switch plates earthed, switch-wire blue marked brown (sleeve/tape), no damage, lampholders suit the bulb heat. Missing earth to metal fittings = C2.'},
+{id:'fcu',n:'Fused spur (FCU) & cooker switch',svg:()=>SV('0 0 260 140',`<rect x="15" y="20" width="90" height="90" rx="8" fill="#fff" stroke="#999" stroke-width="1.5"/><rect x="35" y="35" width="50" height="22" rx="3" fill="#eee" stroke="#aaa"/>${T(60,50,'FUSE 13A','middle',7,'#444')}<rect x="47" y="70" width="26" height="18" rx="2" fill="#d8343a"/>${T(60,126,'Fused connection unit')}
+ <rect x="140" y="10" width="110" height="110" rx="8" fill="#fff" stroke="#999" stroke-width="1.5"/><rect x="160" y="30" width="70" height="40" rx="4" fill="#d8343a"/>${T(195,55,'COOKER','middle',10,'#fff',800)}<circle cx="225" cy="95" r="5" fill="#d8343a"/>${T(195,136,'Cooker switch (45 A)')}`,'Fused spur and cooker switch'),
+ what:'FCU = a switch with a fuse for one fixed appliance (boiler, extractor, towel rail). Cooker switch = double-pole isolator for the cooker circuit, within 2 m of the cooker.',
+ check:'Correct fuse size (3 A, 5 A or 13 A to suit the appliance), firmly fixed, accessible, labelled what it controls. Not scorched.'},
+{id:'mft',n:'Multifunction tester (MFT) & leads',svg:()=>SV('0 0 260 150',`<rect x="20" y="15" width="120" height="125" rx="10" fill="#f2c200" stroke="#7a6100" stroke-width="1.5"/><rect x="32" y="27" width="96" height="40" rx="3" fill="#cde5d2" stroke="#555"/>${T(80,52,'0.42 Ω','middle',15,'#111',800)}<circle cx="80" cy="98" r="22" fill="#333"/><path d="M80 98 L80 80" stroke="#fff" stroke-width="3"/>${['RLO','RISO','Zs','RCD'].map((t,i)=>T(46+i*23,132,t,'middle',6.5,'#222',700)).join('')}
+ <path d="M140 50 Q180 40 200 70" stroke="#d8343a" stroke-width="3" fill="none"/><path d="M140 62 Q175 70 195 100" stroke="#111" stroke-width="3" fill="none"/><path d="M140 74 Q165 110 190 128" stroke="#2e9e4a" stroke-width="3" fill="none"/><rect x="198" y="64" width="34" height="9" rx="2" fill="#d8343a"/><rect x="193" y="96" width="34" height="9" rx="2" fill="#111"/><rect x="188" y="124" width="34" height="9" rx="2" fill="#2e9e4a"/>${T(240,72,'probes','start',8)}`,'Multifunction tester showing 0.42 ohms with test leads'),
+ what:'Does all the dead and live tests: continuity (R1+R2, ring), insulation resistance (MΩ at 500 V), earth loop Zs, PFC/PSCC and RCD trip times.',
+ check:'In calibration (sticker/certificate), leads and probes undamaged with finger guards, null (zero) the leads before continuity tests, battery OK.'},
+{id:'vi',n:'Voltage indicator, proving unit & lock-off',svg:()=>SV('0 0 260 150',`<rect x="20" y="15" width="40" height="110" rx="8" fill="#ffd54d" stroke="#7a6100"/>${['690','400','230','120','50'].map((t,i)=>`<circle cx="40" cy="${32+i*16}" r="4" fill="${i===2?'#d8343a':'#555'}"/>${T(54,35+i*16,t,'start',6.5,'#222')}`).join('')}<path d="M40 125 V140" stroke="#111" stroke-width="3"/>${T(40,10,'Indicator')}
+ <rect x="85" y="40" width="60" height="70" rx="8" fill="#333"/><circle cx="100" cy="60" r="4" fill="#d8343a"/><circle cx="130" cy="60" r="4" fill="#d8343a"/><rect x="100" y="80" width="30" height="12" rx="2" fill="#555"/>${T(115,34,'Proving unit')}
+ <rect x="175" y="60" width="44" height="34" rx="4" fill="#d8343a"/><path d="M184 60 V48 a13 13 0 0 1 26 0 V60" stroke="#999" stroke-width="5" fill="none"/>${T(197,82,'LOCK','middle',8,'#fff',800)}<rect x="225" y="66" width="28" height="22" rx="2" fill="#fff" stroke="#d8343a"/>${T(239,79,'DANGER','middle',5.5,'#d8343a',800)}${T(214,112,'Lock + tag')}`,'Voltage indicator, proving unit and lock-off kit'),
+ what:'For safe isolation: prove the indicator works on the proving unit, test the circuit is dead (all combinations L-N, L-E, N-E), prove the indicator again. Lock off the breaker and tag it.',
+ check:'GS38-type probes (short exposed tips, finger guards, fused leads), lock-off kit for each type of breaker, your own padlock and key. Never use a multimeter or neon screwdriver to prove dead.'},
+{id:'cable',n:'Twin & earth cable sizes',svg:()=>SV('0 0 260 140',GY('ca')+[['1.0','6 A lights',14],['1.5','lights',18],['2.5','sockets',24],['6','cooker / shower',34],['10','shower 9-10 kW',42]].map(([s,u,w],i)=>`<g transform="translate(${10+i*50},20)"><rect x="${22-w/2}" y="0" width="${w}" height="${w*0.55}" rx="${w*0.25}" fill="#ddd" stroke="#888"/><circle cx="${22-w*0.28}" cy="${w*0.27}" r="${w*0.13}" fill="#7b4a12"/><circle cx="${22+w*0.28}" cy="${w*0.27}" r="${w*0.13}" fill="#1f5fbf"/><rect x="${22-w*0.05}" y="${w*0.2}" width="${w*0.1}" height="${w*0.14}" fill="#c9a227"/>${T(22,62,s+' mm²','middle',9,'currentColor',800)}${T(22,76,u,'middle',7)}</g>`).join('')+T(130,120,'Brown = L · Blue = N · bare earth – sleeve it green/yellow at every end','middle',8),'Twin and earth cable cross sections'),
+ what:'Flat grey cable with brown (line), blue (neutral) and a bare earth (CPC). Bigger loads need bigger cable.',
+ check:'Size suits the breaker and load, bare earth sleeved green/yellow, sheath taken into the accessory, not damaged, clipped or supported. Old red/black colours need a "two colour codes" warning label (C3 if missing).'},
+{id:'jb',n:'Junction box',svg:()=>SV('0 0 220 130',`<circle cx="110" cy="65" r="45" fill="#fff" stroke="#999" stroke-width="1.5"/>${[0,1,2,3].map(i=>`<rect x="${92+((i%2)*24)}" y="${45+Math.floor(i/2)*24}" width="14" height="14" rx="2" fill="#c9a227"/>`).join('')}<path d="M65 65 H20" stroke="#ccc" stroke-width="8"/><path d="M155 65 H200" stroke="#ccc" stroke-width="8"/><path d="M110 110 V128" stroke="#ccc" stroke-width="8"/>${T(110,14,'Screw terminals inside a box with a lid')}`,'Junction box'),
+ what:'Joins cables together. Screw-terminal boxes must stay accessible for inspection; maintenance-free (MF) boxes or crimps can be hidden.',
+ check:'Lid fitted, cable sheaths inside the box, tight terminals, accessible if not maintenance-free. Open joints / no box = C2.'},
+{id:'zones',n:'Bathroom zones',svg:()=>SV('0 0 260 150',`<rect x="10" y="120" width="240" height="6" fill="#999"/><rect x="20" y="70" width="90" height="50" rx="10" fill="#e8f2ff" stroke="#6b93c9"/><rect x="20" y="20" width="90" height="100" fill="#2563c9" opacity=".18"/><rect x="110" y="20" width="60" height="100" fill="#2e9e4a" opacity=".18"/>
+ ${T(65,100,'Zone 0','middle',9,'#2563c9',800)}${T(65,50,'Zone 1','middle',9,'#2563c9',800)}${T(140,60,'Zone 2','middle',9,'#2e9e4a',800)}${T(140,74,'0.6 m','middle',8)}${T(210,60,'Outside zones','middle',9)}${T(65,14,'up to 2.25 m high','middle',8)}`,'Bathroom zones 0, 1 and 2'),
+ what:'Zone 0 = inside the bath/shower tray, Zone 1 = above it up to 2.25 m, Zone 2 = 0.6 m around Zone 1. Equipment must have the right IP rating for its zone.',
+ check:'All circuits in the bathroom RCD protected (30 mA), right IP rating (IPX4 or better in zones 1–2, IPX7 in zone 0), no sockets within 2.5 m of the bath/shower (except shaver units), supplementary bonding if no RCD.'},
+{id:'outdoor',n:'Outdoor socket (IP rated)',svg:()=>SV('0 0 220 140',`<rect x="60" y="15" width="100" height="110" rx="10" fill="#f4f4f2" stroke="#777" stroke-width="1.5"/><path d="M60 40 H160" stroke="#777"/><rect x="72" y="45" width="76" height="60" rx="6" fill="#fff" stroke="#999"/><rect x="104" y="55" width="10" height="16" fill="#333"/><rect x="88" y="82" width="16" height="8" fill="#333"/><rect x="116" y="82" width="16" height="8" fill="#333"/>${T(110,32,'IP66','middle',10,'#2563c9',800)}${T(110,138,'Lid closes over the plug')}`,'Outdoor IP66 socket'),
+ what:'Weatherproof socket for outside. The IP number shows protection against dust (1st digit) and water (2nd digit).',
+ check:'IP rating suitable (IP44+, IP66 better), lid closes, 30 mA RCD protection (none = C2), cable protected from damage, fixed firmly.'}];
+
+const CODES=[
+{c:'C1',name:'Danger present',col:'var(--c1)',when:'Someone could be hurt RIGHT NOW – touching it could give a shock or start a fire.',act:'Tell the person in charge straight away. Make it safe on the spot (with their agreement) – switch off and isolate, cover, or disconnect. If they refuse, give a written danger notification.',report:'Report = UNSATISFACTORY.',
+ ex:['Broken socket or switch with live terminals you can touch','Missing blank in the consumer unit – live busbar exposed','Bare live cable ends, e.g. where a light fitting was removed','Metalwork (pipe, appliance case, light fitting) found to be live','Lid missing from a junction box with live parts reachable','Incorrect polarity that makes something live that should be dead'],
+ svg:()=>SV('0 0 260 150',`<rect x="20" y="20" width="110" height="105" rx="8" fill="#fff" stroke="#999" stroke-width="1.5"/><path d="M20 20 L70 70 L55 85 L95 125" stroke="#555" stroke-width="2" fill="none"/><path d="M70 20 L60 50 L85 60 L75 95" stroke="#555" stroke-width="1.5" fill="none"/><rect x="45" y="58" width="16" height="10" fill="#c9a227"/><rect x="80" y="70" width="16" height="10" fill="#c9a227"/><path d="M53 68 V96" stroke="#7b4a12" stroke-width="4"/>
+ <path d="M190 30 L240 120 H140 Z" fill="#f2c200" stroke="#222" stroke-width="3" stroke-linejoin="round"/><path d="M196 58 L182 88 H196 L186 112 L208 78 H194 L204 58 Z" fill="#222"/>${T(130,145,'Cracked socket – live terminals showing')}`,'Cracked socket with exposed live terminals and danger sign')},
+{c:'C2',name:'Potentially dangerous',col:'var(--c2)',when:'Not dangerous this second, but would become dangerous if a fault happened (e.g. a shock that the protection would not clear in time).',act:'Fix urgently – as soon as possible. Explain the risk to the client in plain words.',report:'Report = UNSATISFACTORY.',
+ ex:['No main protective bonding to gas or water pipes','No earth to the installation, or earth missing on a lighting circuit with metal fittings','Zs too high for the breaker to disconnect in time','Socket likely to supply outdoor equipment with no 30 mA RCD','Signs of overheating or scorching at a connection','Bathroom circuits with no RCD and no supplementary bonding','Cable joints with no enclosure (taped joints)'],
+ svg:()=>SV('0 0 260 150',GY('c2')+`<rect x="40" y="10" width="30" height="130" rx="6" fill="#d4a017" stroke="#8a6a0a"/>${T(55,8,'Gas pipe','middle',8)}<rect x="90" y="40" width="70" height="60" rx="6" fill="#ddd" stroke="#888"/>${T(125,74,'Meter','middle',9,'#444')}
+ <path d="M200 30 V75 H230" stroke="url(#gyc2)" stroke-width="7" fill="none"/>${T(214,22,'Earth (MET)','middle',8)}<path d="M76 72 Q110 120 180 120" stroke="var(--c2)" stroke-width="3" stroke-dasharray="6 5" fill="none"/><circle cx="55" cy="72" r="16" fill="none" stroke="var(--c2)" stroke-width="3"/><path d="M45 62 L65 82 M65 62 L45 82" stroke="var(--c2)" stroke-width="4"/>${T(150,140,'No bonding clamp on the gas pipe','middle',9,'var(--c2)',800)}`,'Gas pipe with missing bonding clamp')},
+{c:'C3',name:'Improvement recommended',col:'var(--c3)',when:'Safe to keep using, but does not meet today\'s standard. Upgrading would improve safety.',act:'Explain it as advice. The client decides whether to do it.',report:'C3s alone do NOT make the report unsatisfactory.',
+ ex:['No RCD on general-use indoor sockets (installed to an older edition)','No surge protection (SPD)','Missing RCD test notice or circuit chart','Plastic consumer unit in a home (pre-2016)','Old and new cable colours mixed with no warning label','Cables in walls under 50 mm deep with no RCD (older installation)'],
+ svg:()=>SV('0 0 260 150',`<rect x="30" y="20" width="200" height="100" rx="6" fill="#f4f4f2" stroke="#888" stroke-width="1.5"/><rect x="38" y="36" width="184" height="56" rx="2" fill="#ddd" stroke="#999"/>${MOD(44,41,{rating:'60A',w:24,col:'#d8343a'})}${[0,1,2,3,4,5].map(i=>MOD(74+i*24,41,{rating:['B32','B32','B6','B6','B16','B40'][i],w:20})).join('')}
+ <rect x="40" y="98" width="180" height="16" rx="2" fill="none" stroke="var(--c3)" stroke-width="2" stroke-dasharray="5 4"/>${T(130,110,'no circuit chart · no RCD test label','middle',8,'var(--c3)',800)}${T(130,138,'Old board – works, but no RCD protection','middle',9)}`,'Old consumer unit with no RCD and missing labels')},
+{c:'FI',name:'Further investigation',col:'var(--fi)',when:'Something might be dangerous, but you could not find out during this inspection.',act:'Investigate as soon as possible – usually needs more time, access or dismantling. Say exactly what needs checking.',report:'Report = UNSATISFACTORY until it is investigated.',
+ ex:['Low insulation resistance reading and the cause can\'t be found','A circuit you can\'t trace or find the end of','Signs of a problem behind a fixed panel you weren\'t allowed to remove','Readings that don\'t make sense and need more testing','Unknown circuits in the board with no labels'],
+ svg:()=>SV('0 0 260 150',`<rect x="30" y="15" width="110" height="120" rx="10" fill="#f2c200" stroke="#7a6100" stroke-width="1.5"/><rect x="42" y="27" width="86" height="40" rx="3" fill="#cde5d2" stroke="#555"/>${T(85,53,'0.3 MΩ','middle',15,'#111',800)}${T(85,90,'RISO 500 V','middle',9,'#222',700)}
+ <circle cx="200" cy="70" r="38" fill="none" stroke="var(--fi)" stroke-width="4"/>${T(200,90,'?','middle',58,'var(--fi)',800)}${T(130,148,'Low insulation reading – cause not found','middle',9)}`,'Tester showing low insulation reading with question mark')}];
+
+const KPH={"cu": [[1, "Consumer unit, cover closed – check the labels: inspection date, RCD test notice, two-colour warning."], [2, "Cover off (isolated and proved dead): earth bar top-left, neutral bars top-right, breakers on the DIN rail, cables dressed neatly."], [3, "Main switch – red, double-pole, 100 A. Turns off the whole board."], [8, "Circuit chart inside the lid – says which breaker feeds what. Missing or wrong = C3."]], "mcb": [[4, "B32 MCB: B = curve, 32 = amps, 6000 = 6 kA breaking capacity."]], "rcd": [[5, "RCD: 2-module wide, yellow T test button, 80 A load, 30 mA trip."]], "rcbo": [[6, "A row of RCBOs – each one shows B20/B32 AND 30 mA, with its own test button and neutral lead."]], "spd": [[7, "Type 2 SPD with the green indicator window (red = replace)."]], "cutout": [[9, "Supplier's cut-out – this one has an 80 A fuse. Sealed: never pull it."], [10, "Meter, isolator switch and meter tails (brown/blue) going up to the board."]], "met": [[11, "Earth bar – every green/yellow conductor tight in its own terminal."]], "bond": [[12, "Gas bonding clamp near the meter with the \"Safety electrical connection – do not remove\" label."], [13, "Water bonding clamp on clean copper, label fitted, cable runs back to the main earth."]], "socket": [[14, "Double switched socket – earth hole at top, L and N below."]], "switch": [[15, "1-gang light switch."], [16, "Ceiling rose with the cover off: loop (lives), neutrals and switched live, plus earth."]], "fcu": [[17, "Switched fused spur (FCU) with neon – the fuse pulls out from the front."], [18, "Cooker switch – big red double-pole 45 A switch marked COOKER, with neon. Within reach of the cooker, not above the hob."], [19, "Shower pull-cord isolator (45 A) – flag shows ON/OFF, switches both live and neutral."]], "outdoor": [[20, "IP66 outdoor socket – lid latches shut over the plug, rubber seal all round."]], "jb": [[21, "Junction box open – separate L, N and E terminals, cable grips holding the outer sheath."]], "cable": [[22, "Twin & earth sizes side by side: 1.0 → 16 mm²."]], "mft": [[23, "Multifunction tester with red, blue and green leads and probes."], [24, "Full kit: tester, leads, probes, crocodile clips, plug-in adaptor and voltage indicator."]], "vi": [[25, "Voltage indicator on its proving unit – prove, test, prove."], [26, "Lock-off device on the breaker, your padlock and a \"Do not operate\" tag."]]};
+const CPH={"C1": [[27, "Carriers missing, bare live copper you could touch – C1."], [28, "Broken sockets with the insides exposed – C1 if live parts can be touched."]], "C2": [[29, "Gas bonding cable hanging loose, safety notice left by the meter fitter – no main bonding = C2."], [31, "Burnt socket and plug – overheating from a loose connection or overload. Scorching = C2."]], "C3": [[30, "Old rewirable fuse board – no RCD protection. Usually C3 advice, or FI if its condition needs a closer look."]]};
+const phH=(id,src=KPH)=>(src[id]||[]).length?`<div class="kph"><b>Real photos</b><div class="kphs">${src[id].map(([n,c])=>`<button type="button" class="kpt" data-ph="${n}" data-cap="${esc(c)}"><img src="photos/p${n}.webp" alt="${esc(c)}" loading="lazy"><span>${esc(c)}</span></button>`).join('')}</div></div>`:'';
+const GAL=[{"n": 1, "g": "cu", "c": "", "t": "Whole consumer unit – cover closed", "l": "The closed board with its labels – check the warning stickers and the inspection label are present and filled in."}, {"n": 2, "g": "cu", "c": "", "t": "Consumer unit – front cover off", "l": "Inside a tidy board: breakers on the DIN rail, earths top, neutrals and lives dressed neatly – only ever with it isolated and proved dead."}, {"n": 3, "g": "cu", "c": "", "t": "Main switch", "l": "The big double-pole switch, usually red, marked 100A – this turns off the whole board. Look for \"MAIN SWITCH\" and the I ON / O OFF marks."}, {"n": 4, "g": "cu", "c": "", "t": "MCB – miniature circuit breaker", "l": "One small breaker per circuit. Read the rating on the front – B32 means Type B, trips at 32 amps. B6 lighting, B16/B20, B32 rings and cookers."}, {"n": 5, "g": "cu", "c": "", "t": "RCD – residual current device", "l": "Wider than an MCB, with a yellow \"T\" test button. Check the mA rating – 30mA is the one that protects people from shock."}, {"n": 6, "g": "cu", "c": "", "t": "RCBO", "l": "An MCB and RCD in one single-width device – look for both a rating like B32 and \"30mA\" plus a test button on the same unit."}, {"n": 7, "g": "cu", "c": "", "t": "SPD – surge protection device", "l": "Protects against surges. Look for \"SPD\", the T2 (Type 2) marking and the green indicator window – red means it needs replacing."}, {"n": 8, "g": "cu", "c": "", "t": "Circuit chart / schedule label", "l": "The chart that says which breaker feeds what – sockets, lighting, smoke alarms. If it's missing or wrong, that's a fault to note."}, {"n": 9, "g": "intake", "c": "", "t": "Supply cut-out / service head (main fuse)", "l": "The DNO's sealed fuse where the supply enters – here marked 80 AMP FUSE. You never pull this fuse; it's the supplier's equipment."}, {"n": 10, "g": "intake", "c": "", "t": "Meter and meter tails", "l": "The thick cables (tails) running from the meter into the board – brown live, blue neutral, green-yellow earth. Check they're not damaged or loose."}, {"n": 11, "g": "intake", "c": "", "t": "Main earthing terminal / earth block", "l": "The brass bar where all the earths meet. Every green-yellow conductor should be tight in its own terminal – no loose or missing earths."}, {"n": 12, "g": "intake", "c": "", "t": "Main bonding clamp – gas pipe", "l": "Clamp on the gas pipe near the meter, green-yellow cable, and the blue \"Safety Electrical Connection – Do Not Remove\" label."}, {"n": 13, "g": "intake", "c": "", "t": "Main bonding clamp – water pipe", "l": "Same idea on the water pipe, usually near the stopcock – clamp tight on clean metal, label fitted, cable continuous back to the earth terminal."}, {"n": 14, "g": "acc", "c": "", "t": "Double socket", "l": "Two 13A outlets, each with its own switch. On the back (isolated) you'd look for L, N and E terminals and both earth wires sleeved."}, {"n": 15, "g": "acc", "c": "", "t": "Light switch", "l": "A standard 1-gang rocker switch. Behind it: COM, L1 and L2 terminals – L2 is what makes two-way switching work."}, {"n": 16, "g": "acc", "c": "", "t": "Ceiling rose", "l": "Look inside for the three groups: LOOP (lives), neutral (blue) and the switched live to the lamp – plus the earth terminal."}, {"n": 17, "g": "acc", "c": "", "t": "Fused connection unit / spur", "l": "A switched spur with a small fuse you can pull out – the fuse rating (often 3A or 13A) is what protects the appliance it feeds."}, {"n": 18, "g": "acc", "c": "", "t": "Cooker switch", "l": "The big red switch marked COOKER – double-pole, 45A, with a neon. It must be within reach of the cooker but not above the hob."}, {"n": 19, "g": "acc", "c": "", "t": "Shower pull-cord / isolator", "l": "Ceiling pull-cord with a mechanical ON/OFF flag and neon – pull it and check the flag changes. It isolates both live and neutral."}, {"n": 20, "g": "acc", "c": "", "t": "Outdoor socket (IP-rated)", "l": "Socket inside a sealed, latching weatherproof box – look for the IP rating (IP66 here) and the rubber seal around the lid."}, {"n": 21, "g": "acc", "c": "", "t": "Junction box – inside", "l": "Inside: separate terminals for live, neutral and earth, and the cable grips holding the outer sheath – cores should never be joined with tape alone."}, {"n": 22, "g": "acc", "c": "", "t": "Cable ends – twin & earth sizes", "l": "All the sizes side by side, labelled – compare the copper thickness: 1.0/1.5 for lighting, 2.5 for sockets, 6 and 10 for cookers and showers."}, {"n": 23, "g": "kit", "c": "", "t": "Multifunction tester (MFT)", "l": "One box that does continuity, insulation resistance, loop, RCD and more – read the dial: INS, CONT, LOOP and the voltage settings."}, {"n": 24, "g": "kit", "c": "", "t": "Test leads and probes", "l": "The red, blue and green leads in front of the tester, with probes and crocodile clips. Look for finger guards and only a tiny tip of metal showing (GS38)."}, {"n": 25, "g": "kit", "c": "", "t": "Voltage indicator + proving unit", "l": "Prove the indicator works on the proving unit, test the circuit dead, then prove the indicator again – prove, test, prove."}, {"n": 26, "g": "kit", "c": "", "t": "Lock-off kit and padlock", "l": "The device clamps the breaker OFF, the padlock is yours alone, and the tag says who is working – nobody switches back on but you."}, {"n": 27, "g": "fault", "c": "C1", "t": "Exposed live parts / missing blanks", "l": "Carriers missing and bare live copper you could touch – immediate danger. Usually coded C1."}, {"n": 28, "g": "fault", "c": "C1 / C2", "t": "Damaged or broken socket or switch", "l": "UK double sockets with pieces broken off and the insides exposed – if live parts can be touched it's C1, otherwise C2. Replace, never tape."}, {"n": 29, "g": "fault", "c": "C2", "t": "Missing bonding / no earth", "l": "The bonding cable hanging loose by the gas meter, with the safety notice left by the meter fitter. No main bonding is usually C2."}, {"n": 30, "g": "fault", "c": "C3 / FI", "t": "Old rewirable fuse board", "l": "Fuses you re-wire by hand, no RCD protection, often a wooden back. Not a code on its own, but usually C3 advice – or FI if its condition needs a closer look."}, {"n": 31, "g": "fault", "c": "C2", "t": "Burnt accessory / cable with no protection", "l": "Melted, blackened socket and plug – overheating from a loose connection or overload. Look for scorch marks, a fishy smell and brittle insulation."}, {"n": 32, "g": "test", "c": "", "t": "Proving dead – where to put the voltage indicator", "l": "At the board / point of work: Red on L, Black on N, then L–E, then N–E. All three pairs must read 0V. Prove the indicator on a proving unit before AND after – prove, test, prove.", "lab": "Probes"}, {"n": 33, "g": "test", "c": "", "t": "Continuity R1+R2 – link at board, test at socket", "l": "Dead test. Link L to CPC at the board, null your leads, then at each socket: Red → L, Green → E. Highest reading is R1+R2. Ring: also do r1, rn, r2 end-to-end and cross-connect – sockets should read about (r1+r2)/4.", "lab": "Probes"}, {"n": 34, "g": "test", "c": "", "t": "Bonding & CPC continuity – wander lead", "l": "One clip on the MET (main earthing terminal), wander the other probe to the gas/water clamp, socket earth or light CPC. Null the long lead first. Expect near 0Ω – bonding usually under 0.10Ω. High/open = missing or loose bonding.", "lab": "Probes"}, {"n": 35, "g": "test", "c": "", "t": "Insulation resistance – L–N, L–E, N–E at the board", "l": "Dead test at 500V DC, lamps out, plugs out, loads disconnected. Do all 3 pairs: L–N (red/black), L–E (red/green), N–E (black/green). Pass is over 1 MΩ – a good new circuit reads >200 MΩ / >999. Under 1 MΩ = investigate.", "lab": "Probes"}, {"n": 36, "g": "test", "c": "", "t": "Zs – loop test at the furthest point", "l": "Live test. Plug the MFT lead straight into the furthest socket – or 3-wire (L/N/E) at the last light. Dial: LOOP Zs, use No-Trip on RCD circuits. Compare with BS 7671 Ch.41 max – e.g. B32 max 1.37Ω. Check Zs ≈ Ze + (R1+R2).", "lab": "Probes"}, {"n": 37, "g": "test", "c": "", "t": "RCD test – plug in at the socket", "l": "Live test. Plug in at a socket on that RCD/RCBO, dial RCD 30mA. Sequence: ½× must NOT trip, 1× ≤300ms (0° and 180°), 5× ≤40ms. Record the slowest times. Then press the T button on the RCD itself – it must trip by hand. Warn people power will go off.", "lab": "Probes"}, {"n": 38, "g": "test", "c": "", "t": "Ze at the origin + polarity check", "l": "Ze: main switch OFF, disconnect the main earthing conductor, Red → incoming L, Green → the disconnected earth end. Reconnect straight after. Typical max: TN-S 0.8Ω, TN-C-S 0.35Ω, TT much higher. Polarity live check: L–N ≈230V, L–E ≈230V, N–E ≈0V.", "lab": "Probes"}];
+const GALG={all:'All',cu:'Consumer unit',intake:'Intake & earthing',acc:'Accessories',kit:'Test kit',test:'Testing – probes',fault:'Faults & C1–FI'};
+let galF='all',galQ='';
+function galHTML(){const q=galQ.toLowerCase(),L=GAL.filter(x=>(galF==='all'||x.g===galF)&&(!q||(x.t+' '+x.l+' '+x.c).toLowerCase().includes(q)));
+ return L.map(x=>`<button type="button" class="gcard" data-ph="${x.n}" data-cap="${esc(x.t+' – '+x.l)}"><span class="gimg"><img src="photos/p${x.n}.webp" alt="${esc(x.t)}" loading="lazy"><span class="gnum">${x.n}</span>${x.c?`<span class="gcode" data-c="${esc(x.c.split(' ')[0])}">${esc(x.c)}</span>`:''}</span><span class="gtxt"><b>${esc(x.t)}</b><span><em>${x.lab||'Look for'}:</em> ${esc(x.l)}</span></span></button>`).join('')||'<p class="sub">Nothing found.</p>'}
+function galSection(){return`<div class="pcard"><h2>📷 Photo reference</h2><p class="sub">Real photos of the boards, accessories, test kit and where to put the probes for each test. Tap any photo to see it bigger, and read the line underneath to know what to look for.</p>
+ <input class="inp" id="galq" type="search" placeholder="Search, e.g. MCB, bonding, RCD, Zs, burnt…" value="${esc(galQ)}" aria-label="Search photos" style="margin-top:10px">
+ <div class="gchips">${Object.entries(GALG).map(([k,l])=>`<button type="button" class="gchip ${galF===k?'on':''}" data-gal="${k}">${l} <small>${k==='all'?GAL.length:GAL.filter(x=>x.g===k).length}</small></button>`).join('')}</div>
+ <div class="ggrid" id="ggrid">${galHTML()}</div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gal]');if(!b)return;galF=b.dataset.gal;document.querySelectorAll('[data-gal]').forEach(x=>x.classList.toggle('on',x===b));$('ggrid').innerHTML=galHTML()});
+document.addEventListener('input',e=>{if(e.target.id==='galq'){galQ=e.target.value;$('ggrid').innerHTML=galHTML()}});
+let codeSec='photos';
+function codesHTML(){
+ const SEC=[['photos','📷','Photos'],['codes','⚠️','C1–FI codes'],['kit','🔧','Kit drawings']];
+ let h=`<div class="csub" role="tablist">${SEC.map(([k,e,l])=>`<button type="button" role="tab" data-csec="${k}" class="${codeSec===k?'on':''}" aria-selected="${codeSec===k}"><span>${e}</span>${l}</button>`).join('')}</div>`;
+ if(codeSec==='photos')return h+galSection();
+ if(codeSec==='codes'){h+=`<div class="pcard"><h2>Observation codes – C1, C2, C3, FI</h2><p>On an EICR every defect gets one code. The code tells the client how urgent it is. Ask yourself in this order:</p>
+ <div class="flow">
+  <div class="fstep" style="--k:var(--c1)"><b>1. Could it hurt someone right now?</b><span>Yes → <b>C1</b> Danger present</span></div>
+  <div class="fstep" style="--k:var(--c2)"><b>2. Would it become dangerous if a fault happened?</b><span>Yes → <b>C2</b> Potentially dangerous</span></div>
+  <div class="fstep" style="--k:var(--fi)"><b>3. Can't tell without more checking?</b><span>Yes → <b>FI</b> Further investigation</span></div>
+  <div class="fstep" style="--k:var(--c3)"><b>4. Safe, but not to today's standard?</b><span>Yes → <b>C3</b> Improvement recommended</span></div>
+ </div><p class="sub" style="margin-top:8px">Any C1, C2 or FI = <b>UNSATISFACTORY</b>. Only C3s or nothing = <b>SATISFACTORY</b>. The examples below are typical – the final code is the inspector's judgement; check Electrical Safety First Best Practice Guide 4 (free online).</p></div>`;
+ h+=CODES.map(x=>`<div class="pcard codecard" style="border-left:6px solid ${x.col}"><div style="display:flex;gap:10px;align-items:center"><span class="cbadge" style="background:${x.col}">${x.c}</span><h2 style="margin:0">${x.name}</h2></div>
+  <div class="kitpic">${x.svg()}</div>
+  <p><b>When:</b> ${x.when}</p><p><b>What to do:</b> ${x.act}</p><p><b>${x.report}</b></p>
+  <details class="kd" open><summary>Examples</summary><ul>${x.ex.map(e=>`<li>${e}</li>`).join('')}</ul></details></div>`).join('');
+ return h}
+ h+=`<div class="pcard"><h2>Know your kit</h2><p>Labelled drawings of the things you will see and use, with what each one does and what to check. For real photos, see 📷 Photos.</p><div class="kitnav">${KIT.map(k=>`<a href="#kit-${k.id}">${k.n.split(' (')[0].split(' –')[0].split(' &')[0]}</a>`).join('')}</div></div>`;
+ h+=KIT.map(k=>`<div class="pcard" id="kit-${k.id}"><h2>${k.n}</h2><div class="kitpic">${k.svg()}</div><p><b>What it is:</b> ${k.what}</p><p><b>What to check:</b> ${k.check}</p></div>`).join('');
+ return h}
+function renderCodes(){$('codesView').innerHTML=codesHTML()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-csec]');if(!b)return;codeSec=b.dataset.csec;renderCodes();window.scrollTo(0,0)});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ph]');if(t){$('lbimg').src='photos/p'+t.dataset.ph+'.webp';$('lbimg').alt=t.dataset.cap;$('lbcap').textContent=t.dataset.cap;$('lbox').hidden=false;$('lbclose').focus();return}
+ if(e.target.id==='lbclose'||e.target.id==='lbox')$('lbox').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lbox').hidden)$('lbox').hidden=true});
+
+const MODEN={E:'New work (EIC)',V:'Periodic inspection (EICR)',M:'Minor works (MWC)'};
+const MODEHELP={
+E:'<h3>New work – Electrical Installation Certificate (EIC)</h3><p>For a new installation, a rewire, a new circuit or a consumer unit change. Every item must be ✓ (or N/A) before you sign. Mark ✗ for anything wrong, fix it, re-test, then change it to ✓.</p>',
+M:'<h3>Minor works certificate (MWC)</h3><p>For small additions to an existing circuit, e.g. an extra socket or light – no new circuit. Check the circuit you are adding to is safe first. Every item must be ✓ (or N/A) before you sign.</p>',
+V:'<h3>Periodic inspection – EICR</h3><p>Reporting the condition of an existing installation. Give each item a result:</p><div class="codes">'+
+'<div class="code"><b style="background:var(--ok)">✓</b><span>Acceptable – nothing wrong.</span></div>'+
+'<div class="code"><b style="background:var(--c1)">C1</b><span><b>Danger present – act now.</b> e.g. bare live parts you can touch, a broken socket with live terminals showing, metalwork that is live. Make it safe straight away.</span></div>'+
+'<div class="code"><b style="background:var(--c2)">C2</b><span><b>Potentially dangerous – fix urgently.</b> e.g. no earth, no main bonding, Zs too high for the breaker to trip, scorching or overheating, sockets used outdoors with no RCD.</span></div>'+
+'<div class="code"><b style="background:var(--c3)">C3</b><span><b>Improvement recommended.</b> Not dangerous, but not up to current standards, e.g. missing RCD test label, no circuit chart.</span></div>'+
+'<div class="code"><b style="background:var(--fi)">FI</b><span><b>Further investigation needed.</b> Something might be dangerous but you couldn\'t find out, e.g. a circuit you couldn\'t trace, low insulation reading with no cause found.</span></div>'+
+'<div class="code"><b style="background:var(--lim)">LIM</b><span>Limitation – you couldn\'t check it (agreed beforehand, or no access).</span></div>'+
+'<div class="code"><b style="background:var(--lim)">N/A</b><span>Not applicable – doesn\'t exist here.</span></div></div>'+
+'<p style="margin-top:8px">Not sure which code? See the <b>Codes &amp; kit</b> tab for examples with pictures, ask your supervisor, or check Electrical Safety First Best Practice Guide 4 (free online).</p>'};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtHelp=h=>esc(h).split('\n').map(l=>l.replace(/^(Good:|Bad:|How:|Why:|What to do[^:]*:|Look for:)/,'<b>$1</b>')).join('<br>');
+const blank=()=>({mode:'V',help:true,f:{},n:{},c:[],o:[],open:{job:true}});
+let st;
+try{st=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){st=blank()}
+st=Object.assign(blank(),st);
+let canSave=true;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));$('stamp').textContent='· saved'}catch(e){canSave=false;$('stamp').textContent='· not saving – copy report'}}
+const btns=()=>st.mode==='V'?['✓','C1','C2','C3','FI','LIM','N/A']:['✓','✗','LIM','N/A'];
+const cls=b=>({'✓':'ok','C1':'c1','C2':'c2','C3':'c3','FI':'fi','✗':'c1','LIM':'lim','N/A':'lim'}[b]);
+const isFault=v=>['C1','C2','C3','FI','✗'].includes(v);
+const vis=()=>S.filter(s=>s.m.includes(st.mode));
+const sel=(attr,v,opts)=>`<select ${attr}><option value="">Select…</option>${opts.map(o=>`<option value="${esc(o)}" ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+
+function item(s,j,a){
+  const[k,label,help,x]=a,key=s.id+'.'+j,v=st.f[key]??'';
+  if(k==='h')return`<h4>${esc(label)}</h4>`;
+  let ctl='';
+  if(k==='c'){const b=btns();ctl='<div class="seg" role="group" aria-label="'+esc(label)+'">'+b.map(o=>`<button type="button" data-k="${key}" data-v="${o}" data-c="${cls(o)}" class="${v===o?'on':''}" aria-pressed="${v===o}">${o}</button>`).join('')+'</div>'}
+  else if(k==='t')ctl=`<input id="f-${key}" data-k="${key}" value="${esc(v)}" type="${x||'text'}">`;
+  else if(k==='n')ctl=`<span class="num"><input id="f-${key}" inputmode="decimal" data-k="${key}" value="${esc(v)}"><em>${esc(x||'')}</em></span>`;
+  else if(k==='s')ctl=sel(`id="f-${key}" data-k="${key}"`,v,x);
+  const shown=k==='c'&&(isFault(v)||v==='LIM'||st.n[key]);
+  const note=k==='c'?`<button type="button" class="addn" data-addn="1">+ add note</button><input class="note" aria-label="Note" placeholder="Note / where / what you found" data-n="${key}" value="${esc(st.n[key])}">`:'';
+  const lab=k==='c'?`<label>${esc(label)}</label>`:`<label for="f-${key}">${esc(label)}</label>`;
+  return`<div class="it ${shown?'shownote':''}">${lab}${help?`<p class="help">${fmtHelp(help)}</p>`:''}${ctl}${note}</div>`}
+
+const num=v=>{const x=parseFloat(String(v??'').replace(',','.').replace(/^[<>≥≤]\s*/,''));return isNaN(x)?null:x};
+function maxZs(c){const L=(c.dt||'').match(/^(MCB|RCBO) ([BCD])$/),I=num(c.In);if(!L||!I)return null;return Math.round(218.5/({B:5,C:10,D:20}[L[2]]*I)*100)/100}
+function flagList(c){const f=[],zs=num(c.zs),mz=num(c.mz),le=num(c.le),ll=num(c.ll),rt=num(c.rt),r1=num(c.r1),rn=num(c.rn),r2=num(c.r2),r12=num(c.r12);
+  if(zs!=null&&mz){if(zs>mz)f.push(['bad','Zs too high – breaker may not trip in time']);else if(zs>mz*0.8)f.push(['warn','Zs above 80% of max – check']);else f.push(['ok','Zs OK'])}
+  [[le,'L+N to E'],[ll,'L–N']].forEach(([v,n])=>{if(v!=null){if(v<1)f.push(['bad','Insulation '+n+' below 1 MΩ – fail']);else if(v<2)f.push(['warn','Insulation '+n+' below 2 MΩ – investigate']);else f.push(['ok','Insulation '+n+' OK'])}});
+  if(rt!=null){const sT=c.rcd==='S-type';if(rt>(sT?500:300))f.push(['bad','RCD too slow – fail']);else if(sT&&rt<130)f.push(['warn','S-type tripped faster than 130 ms']);else f.push(['ok','RCD time OK'])}
+  if(r1!=null&&rn!=null)f.push(Math.abs(r1-rn)>0.05?['warn','r1 and rn differ by more than 0.05 Ω']:['ok','r1 and rn match']);
+  if(r1!=null&&r2!=null){const e=Math.round((r1+r2)/4*100)/100;f.push(['info','Expected R1+R2 ≈ '+e+' Ω']);if(r12!=null&&Math.abs(r12-e)>0.05)f.push(['warn','R1+R2 not close to (r1+r2)÷4 – check'])}
+  if(c.pol==='✗')f.push(['bad','Polarity wrong']);
+  if(c.rb==='✗')f.push(['bad','RCD test button failed']);
+  if(c.ab==='✗')f.push(['bad','AFDD test button failed']);
+  return f}
+const flagHTML=c=>flagList(c).map(x=>`<span class="flag ${x[0]}">${esc(x[1])}</span>`).join('');
+const cardTitle=(c,i)=>'Circuit '+(c.no||i+1)+(c.desc?' · '+c.desc:'');
+
+
+const CFH={no:'The number of the way in the consumer unit (and on the circuit chart).',desc:'What the circuit feeds, e.g. "Kitchen sockets", "Upstairs lights".',wt:'The type of cable: T&E = flat grey twin & earth; SWA = armoured; FP200 = red fire-resistant.',
+ref:'How the cable is installed: A/B = in conduit or trunking, C = clipped to the surface, 100–103 = in a loft or stud wall near insulation, D = buried. Affects how much current the cable can carry.',
+pts:'How many sockets, lights or outlets are on the circuit.',live:'Size of the line/neutral conductors, printed on the cable sheath, e.g. 2.5 mm².',cpc:'Size of the earth conductor, e.g. 1.5 mm² in 2.5 mm² T&E, 1.0 mm² in 1.5 mm² T&E.',
+dt:'Read it off the breaker: e.g. "B32" = type B, 32 A. RCBOs have a Test button. Old fuses: BS 3036 (rewireable), BS 1361 (cartridge).',In:'The number after the letter on the breaker, e.g. B32 → 32 A.',ka:'The small number in a box on the breaker, e.g. 6000 = 6 kA.',
+mz:'Filled in for you for B, C and D breakers (from BS 7671). For fuses look in BS 7671 Tables 41.2 / 41.4.',rcd:'The RCD type printed on it: AC (~ symbol), A (~ with a pulse), F, B. S-type = time-delayed.',idn:'Trip current printed on the RCD/RCBO, e.g. 30 mA (IΔn 0.03 A).',
+r1:'Ring only – dead test 2: end-to-end reading of the two LINE ends.',rn:'Ring only – end-to-end reading of the two NEUTRAL ends. Should be within 0.05 Ω of r1.',r2:'Ring only – end-to-end reading of the two EARTH ends. About 1.67 × r1 for 2.5/1.5 T&E.',
+r12:'Dead test 1 (or step 3 of the ring test): the highest reading of line + earth at the furthest point.',R2:'Only if you used a wander lead to test the earth on its own. Usually leave blank.',tv:'500 V for normal 230 V circuits. 250 V for SELV/PELV.',
+ll:'Insulation test between line and neutral. Type exactly what the tester shows, e.g. >299.',le:'Insulation test with line and neutral joined, to earth. At least 1 MΩ; investigate under 2 MΩ.',pol:'✓ if switches and fuses are in the line (brown) and sockets are wired correctly.',
+zs:'Live test 11: earth loop reading at the furthest point. Must be below max Zs (aim for under 80% of it).',rt:'Live test 13: RCD trip time at 1 × its rated current, e.g. 30 mA. 300 ms or less.',rb:'Press the RCD\'s test button – ✓ if it trips.',ab:'Press the AFDD\'s test button – ✓ if it trips. N/A if none.',rem:'Anything worth noting, e.g. "spur added", "no cpc at lights – C2".'};
+function cct(){
+  return`<p class="intro">Add one card per circuit. Fill it in as you do the dead and live tests. Coloured tags under each card check your readings for you.</p>
+  <details class="fg"><summary>What goes in each box?</summary><dl>${FIELDHELP.map(h=>`<dt>${esc(h[0])}</dt><dd>${esc(h[1])}</dd>`).join('')}</dl></details>`+
+  st.c.map((c,i)=>`<div class="cc" id="cc${i}"><div class="cch"><b>${esc(cardTitle(c,i))}</b><button class="del" type="button" data-delc="${i}">Remove</button></div><div class="cgrid">`+
+  CF.map(f=>{if(f[0]==='g')return`<div class="cg">${esc(f[1])}</div>`;const v=c[f[0]]??'',id=`c${i}-${f[0]}`,a=`id="${id}" data-ci="${i}" data-cf="${f[0]}"`;
+   const ctl=f[2]==='s'?sel(a,v,f[4]):`<input ${a} value="${esc(v)}" ${f[2]==='n'?'inputmode="decimal"':''} ${f[5]?`placeholder="${esc(f[5])}"`:''}>`;
+   return`<div class="cf ${f[3]?'wide':''}"><label for="${id}">${esc(f[1])}</label>${CFH[f[0]]?HQ(CFH[f[0]]):''}${ctl}</div>`}).join('')+`</div><div class="flags" id="fl${i}">${flagHTML(c)}</div></div>`).join('')+
+  `<button class="add" type="button" id="addC">+ Add circuit</button>`}
+
+function obs(){const opts=st.mode==='V'?['C1','C2','C3','FI']:['Fixed','To fix','Advise client'];
+  return`<p class="intro">Write down every defect you find, in plain words, with where it is. ${st.mode==='V'?'Give each one a code.':'Mark it "Fixed" once put right and re-tested.'}</p>`+
+  st.o.map((o,i)=>`<div class="cc"><div class="cch"><b>Observation ${i+1}</b><button class="del" type="button" data-delo="${i}">Remove</button></div><div class="cgrid">
+  <div class="cf wide"><label for="o${i}t">What is wrong</label><input id="o${i}t" data-oi="${i}" data-of="t" value="${esc(o.t)}" placeholder="e.g. Socket faceplate cracked, live parts exposed"></div>
+  <div class="cf"><label for="o${i}l">Where</label><input id="o${i}l" data-oi="${i}" data-of="l" value="${esc(o.l)}" placeholder="e.g. Bedroom 2"></div>
+  <div class="cf"><label for="o${i}c">${st.mode==='V'?'Code':'Status'}</label>${sel(`id="o${i}c" data-oi="${i}" data-of="c"`,o.c||'',opts)}</div>
+  <div class="cf wide"><label for="o${i}r">Regulation no. / action taken</label><input id="o${i}r" data-oi="${i}" data-of="r" value="${esc(o.r)}" placeholder="optional"></div></div></div>`).join('')+
+  `<button class="add" type="button" id="addO">+ Add observation</button>`}
+
+function tally(){const t={C1:0,C2:0,C3:0,FI:0,'✗':0,LIM:0};
+  vis().forEach(s=>(s.i||[]).forEach((a,j)=>{const v=st.f[s.id+'.'+j];if(a[0]==='c'&&btns().includes(v)&&v in t)t[v]++}));
+  st.o.forEach(o=>{if(st.mode==='V'){if(['C1','C2','C3','FI'].includes(o.c))t[o.c]++}else if(o.c==='To fix')t['✗']++});
+  let cb=0;st.c.forEach(c=>{if(flagList(c).some(f=>f[0]==='bad'))cb++});return{t,cb}}
+function verdict(){const{t,cb}=tally();
+  if(st.mode==='V'){const bad=t.C1+t.C2+t.FI+cb>0;return{bad,v:bad?'UNSATISFACTORY':'SATISFACTORY',sub:bad?'There is at least one C1, C2, FI or failed test result, so the report must be unsatisfactory.':'No C1, C2, FI or failed results so far. C3s on their own don\'t make it unsatisfactory.'}}
+  const bad=t['✗']+cb>0;return{bad,v:bad?'NOT READY TO SIGN':'READY TO SIGN',sub:bad?'Fix every ✗ and failed result, re-test, and change it to ✓ before signing.':'No failed items or results recorded so far.'}}
+function sum(){const{t,cb}=tally(),V=verdict();
+  const boxes=(st.mode==='V'?[['C1','--c1'],['C2','--c2'],['C3','--c3'],['FI','--fi']]:[['✗','--c1']]).concat([['LIM','--lim']]);
+  return`<div class="sum">${boxes.map(b=>`<div><b style="color:var(${b[1]})">${t[b[0]]}</b>${b[0]}</div>`).join('')}<div><b style="color:var(--c1)">${cb}</b>failed circuits</div></div>
+  <div class="verdict" style="background:${V.bad?'var(--c1)':'var(--ok)'}">${V.v}<small>${V.sub}</small></div>
+  <textarea id="rep" readonly aria-label="Report text"></textarea>
+  <details class="ref"><summary style="min-height:44px;padding:10px 0;font-weight:600;cursor:pointer;color:var(--c3)">Quick reference values</summary>
+  <h3>Max Zs for breakers (230 V)</h3><p>From BS 7671. Your measured Zs should be below 80% of these, because cables run hotter in use.</p>
+  <div class="scroll"><table><tr><th>Rating</th><th class="n">Type B</th><th class="n">Type C</th><th class="n">Type D</th></tr>
+  ${[6,10,16,20,25,32,40,50,63].map(a=>`<tr><td>${a} A</td>${[5,10,20].map(k=>`<td class="n">${(218.5/(k*a)).toFixed(2)} Ω</td>`).join('')}</tr>`).join('')}</table></div>
+  <p>Fuses: look up BS 7671 Tables 41.2 and 41.4.</p>
+  <h3>Insulation resistance minimums</h3><table><tr><th>Circuit</th><th class="n">Test voltage · minimum</th></tr><tr><td>SELV / PELV (extra-low voltage)</td><td class="n">250 V · 0.5 MΩ</td></tr><tr><td>Normal circuits (up to 500 V)</td><td class="n">500 V · 1 MΩ</td></tr><tr><td>Above 500 V</td><td class="n">1000 V · 1 MΩ</td></tr></table>
+  <p>Investigate anything under 2 MΩ.</p>
+  <h3>RCD trip times at 1 × rated current</h3><table><tr><td>Normal type</td><td class="n">300 ms max</td></tr><tr><td>S-type (time-delayed)</td><td class="n">130–500 ms</td></tr></table>
+  <h3>RCD or RCBO?</h3><p style="color:var(--ink)">${RCD_EXPLAIN}</p>
+  <h3>Typical good readings</h3><table><tr><td>Main bonding / earthing continuity</td><td class="n">≤ 0.05 Ω</td></tr><tr><td>Ring end to end: r1 vs rn</td><td class="n">within 0.05 Ω</td></tr><tr><td>Ring r2 (2.5/1.5 T&amp;E)</td><td class="n">≈ 1.67 × r1</td></tr><tr><td>Ze TN-S / TN-C-S / TT</td><td class="n">0.8 / 0.35 / 21 Ω</td></tr></table>
+  <h3>Longest time to next inspection (GN3)</h3><table><tr><td>Home, owner-occupied</td><td class="n">10 years</td></tr><tr><td>Rented home / HMO</td><td class="n">5 years</td></tr><tr><td>Shops, offices, commercial</td><td class="n">5 years</td></tr><tr><td>Industrial</td><td class="n">3 years</td></tr><tr><td>Caravan parks, swimming pools, cinemas</td><td class="n">1 year</td></tr><tr><td>Construction sites</td><td class="n">3 months</td></tr></table>
+  <p>Also inspect at every change of occupier.</p>
+  </details>`}
+
+function render(){
+  document.body.classList.toggle('nohelp',!st.help);$('helpBtn').textContent='Help: '+(st.help?'on':'off');
+  document.querySelectorAll('#modes button').forEach(b=>{const on=b.dataset.m===st.mode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  $('guide').innerHTML=`<div class="guide">${MODEHELP[st.mode]}<p style="margin:8px 0 0">Tap a section to open it. Grey text under each item tells you what to look for. Everything saves on this phone as you go.</p></div>`;
+  $('list').innerHTML=vis().map((s,n)=>`<details class="sec" data-s="${s.id}" ${st.open[s.id]?'open':''}><summary><span class="dot" id="d-${s.id}"></span><h2>${n+1}. ${esc(s.t)}</h2><span class="cnt" id="n-${s.id}"></span><span class="chev" aria-hidden="true">›</span></summary><div class="body" id="b-${s.id}">${
+    s.custom==='cct'?cct():s.custom==='obs'?obs():s.custom==='sum'?sum():(s.d?`<p class="intro">${esc(s.d)}</p>`:'')+s.i.map((a,j)=>item(s,j,a)).join('')}</div></details>`).join('');
+  update()}
+function update(){let tot=0,dn=0;
+  vis().forEach(s=>{const d=$('d-'+s.id),n=$('n-'+s.id);if(!d)return;
+    if(s.custom){n.textContent=s.custom==='cct'?st.c.length+' circuits':s.custom==='obs'?st.o.length+' items':'';d.className='dot'+(s.custom==='sum'&&verdict().bad?' bad':'');return}
+    let a=0,b=0,f=false;s.i.forEach((it,j)=>{if(it[0]!=='c')return;b++;const v=st.f[s.id+'.'+j];if(btns().includes(v)){a++;if(isFault(v))f=true}});
+    tot+=b;dn+=a;n.textContent=b?a+'/'+b:'';d.className='dot'+(f?' bad':a===b&&b?' done':'')});
+  $('pbar').style.width=(tot?dn/tot*100:0)+'%';$('ptxt').textContent=dn+' / '+tot+' checks';
+  const rp=$('rep');if(rp)rp.value=report()}
+function refreshSum(){const b=$('b-sum');if(b){const r=b.querySelector('details.ref'),open=r&&r.open;b.innerHTML=sum();if(open)b.querySelector('details.ref').open=true}update()}
+function report(){const L=['ELECTRICAL INSPECTION & TEST – '+MODEN[st.mode],''];
+  vis().forEach(s=>{if(s.custom==='sum')return;L.push('== '+s.t.toUpperCase()+' ==');
+    if(s.custom==='cct'){st.c.forEach((c,i)=>{L.push(cardTitle(c,i)+': '+CF.filter(f=>!['g','no','desc'].includes(f[0])&&c[f[0]]).map(f=>f[1]+' '+c[f[0]]).join(' | '));
+      const fl=flagList(c).filter(x=>x[0]!=='ok').map(x=>x[1]);if(fl.length)L.push('   → '+fl.join('; '))});if(!st.c.length)L.push('(none)')}
+    else if(s.custom==='obs'){st.o.forEach((o,i)=>L.push((i+1)+'. ['+(o.c||'-')+'] '+(o.t||'')+(o.l?' @ '+o.l:'')+(o.r?' ('+o.r+')':'')));if(!st.o.length)L.push('(none)')}
+    else{let head=null,any=false;s.i.forEach((a,j)=>{const k=s.id+'.'+j,v=st.f[k];if(a[0]==='h'){head='-- '+a[1];return}
+      const shownV=a[0]==='c'&&!btns().includes(v)?'':v;if(shownV||st.n[k]){if(head){L.push(head);head=null}any=true;L.push(a[1]+': '+(shownV||'—')+(st.n[k]?' – '+st.n[k]:''))}});if(!any)L.push('(not filled in)')}L.push('')});
+  const{t,cb}=tally(),V=verdict();L.push('== SUMMARY ==');
+  L.push(st.mode==='V'?`C1 ${t.C1} · C2 ${t.C2} · C3 ${t.C3} · FI ${t.FI} · LIM ${t.LIM} · failed circuits ${cb}`:`Failed items ${t['✗']} · LIM ${t.LIM} · failed circuits ${cb}`);
+  L.push('Overall: '+V.v);return L.join('\n')}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.m){st.mode=b.dataset.m;save();render();return}
+  if(b.dataset.v){const k=b.dataset.k,v=st.f[k]===b.dataset.v?'':b.dataset.v;st.f[k]=v;
+    b.parentElement.querySelectorAll('button').forEach(x=>{const on=x.dataset.v===v;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
+    if(isFault(v)||v==='LIM')b.closest('.it').classList.add('shownote');save();refreshSum();return}
+  if(b.dataset.addn){const it=b.closest('.it');it.classList.add('shownote');it.querySelector('.note').focus();return}
+  if(b.id==='helpBtn'){st.help=!st.help;save();document.body.classList.toggle('nohelp',!st.help);b.textContent='Help: '+(st.help?'on':'off');return}
+  if(b.id==='addC'){st.c.push({no:String(st.c.length+1),tv:'500'});save();$('b-cct').innerHTML=cct();update();return}
+  if(b.id==='addO'){st.o.push({});save();$('b-obs').innerHTML=obs();update();return}
+  if(b.dataset.delc!=null){st.c.splice(+b.dataset.delc,1);save();$('b-cct').innerHTML=cct();refreshSum();return}
+  if(b.dataset.delo!=null){st.o.splice(+b.dataset.delo,1);save();$('b-obs').innerHTML=obs();refreshSum();return}
+  if(b.id==='newJob'){$('modal').classList.add('on');$('mNo').focus();return}
+  if(b.id==='mNo'){$('modal').classList.remove('on');return}
+  if(b.id==='mYes'){const m=st.mode,h=st.help,pl=st.pl,tb=st.tab;st=blank();st.mode=m;st.help=h;st.pl=pl;st.tab=tb;save();$('modal').classList.remove('on');render();window.scrollTo(0,0);toast('New job started');return}
+  if(b.id==='copy'){const txt=report();
+    const fallback=()=>{st.open.sum=true;save();render();const r=$('rep');if(r){r.scrollIntoView({block:'center'});r.focus();r.select()}toast('Copy didn\'t work – select the text in the box and copy it')};
+    try{navigator.clipboard.writeText(txt).then(()=>toast('Report copied – paste it into an email or notes'),fallback)}catch(err){fallback()}}
+});
+function onInput(e){const el=e.target,d=el.dataset;
+  if(d.k){st.f[d.k]=el.value;save();update();return}
+  if(d.n){st.n[d.n]=el.value;save();update();return}
+  if(d.ci!=null){const i=+d.ci,c=st.c[i];if(!c)return;c[d.cf]=el.value;
+    if(d.cf==='mz')c.mzA=false;
+    if((d.cf==='dt'||d.cf==='In')&&(!c.mz||c.mzA!==false)){const m=maxZs(c);const mi=$(`c${i}-mz`);if(m!=null){c.mz=String(m);c.mzA=true}else if(c.mzA){c.mz=''}if(mi)mi.value=c.mz||''}
+    if(d.cf==='no'||d.cf==='desc'){const h=$('cc'+i).querySelector('.cch b');h.textContent=cardTitle(c,i)}
+    $('fl'+i).innerHTML=flagHTML(c);save();if(e.type==='change')refreshSum();else update();return}
+  if(d.oi!=null){const o=st.o[+d.oi];if(!o)return;o[d.of]=el.value;save();if(d.of==='c')refreshSum();else update()}}
+document.addEventListener('input',onInput);
+document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'||e.target.dataset.ci!=null)onInput(e)});
+document.addEventListener('toggle',e=>{const s=e.target.dataset&&e.target.dataset.s;if(s&&st.open[s]!==e.target.open){st.open[s]=e.target.open;save()}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').classList.remove('on')});
+render();
+/* ================= JOB PLANNER ================= */
+// Typical UK retail prices inc. VAT, Dec 2026 (Screwfix / Wickes / Toolstation). Edit to your supplier.
+const PR={te10:.45,te15:.70,te25:1.10,te4:2.10,te6:3.10,te10mm:4.80,swa25:2.60,swa6:5.50,swa10:8.00,
+ rcbo32:22,rcbo45:28,mcb:8,cu:150,spd:55,dsock:5,ipsock:22,bbox:1.2,sbox:2.5,pir:28,dl:9,wago:6,mfjb:5,ipjb:7,clips:4,
+ conduit:3,glands:12,rod:25,pull45:14,cook45:12,fan:30,fanIso:9,duct:15,earth16:4,bond10:2.5,clamp:3,labels:5,seal:6,ev:750,iso40:25,minicu:55,sund:8,lamp:20,switch1:3,tails:20};
+const JOBS=[
+{id:'extlight',name:'External / security light',L:'Cable run (m)',P:'Number of lights',dL:5,dP:1,b:(L,P)=>({hrs:1.5+P*0.75+L*0.05,cert:'Minor Works certificate (if added to an existing circuit) – EIC if a new circuit',notif:'Not notifiable if spurred from an existing lighting circuit. Notifiable if you run a new circuit.',
+ req:['30 mA RCD protection (lighting in a dwelling, and equipment outdoors)','Fitting at least IP44 (IP65 better where exposed to rain)','Cable through the wall in a sleeve/grommet, sealed; no PVC T&E left exposed to sunlight – use conduit or go straight into the fitting','Check the lighting circuit can take the extra load and has an earth (cpc)','Fused/switched control: from a switch or a fused connection unit if spurred from sockets','Tests: R1+R2, insulation resistance, polarity, Zs, RCD'],
+ m:[['PIR LED floodlight IP65',P,PR.pir],['1.5 mm² T&E (m)',L,PR.te15],['IP66 junction box',P,PR.ipjb],['Maintenance-free junction box (indoors)',1,PR.mfjb],['20 mm conduit + fittings (2 m)',1,PR.conduit],['Clips, grommet, fixings',1,PR.clips],['Silicone sealant',1,PR.seal]]})},
+{id:'socket',name:'Extra double socket (indoors)',L:'Cable run (m)',P:'Number of sockets',dL:4,dP:1,b:(L,P)=>({hrs:1+P*1+L*0.05,cert:'Minor Works certificate',notif:'Not notifiable (unless in a bath/shower room zone or a new circuit).',
+ req:['30 mA RCD protection for sockets up to 32 A','On a ring: only ONE single or double socket per unfused spur; check the ring is healthy first (end-to-end r1, rn, r2)','Cables in walls in safe zones (or RCD protected)','2.5 mm² T&E on a 32 A ring / 20 A radial','Tests: R1+R2, insulation resistance, polarity, Zs, RCD'],
+ m:[['Double switched socket',P,PR.dsock],['Back box 35 mm',P,PR.bbox],['2.5 mm² T&E (m)',L,PR.te25],['Clips, filler, sundries',1,PR.sund]]})},
+{id:'outsock',name:'Outdoor socket',L:'Cable run (m)',P:'Number of sockets',dL:6,dP:1,b:(L,P)=>({hrs:2+P*1+L*0.06,cert:'Minor Works certificate (spur) – EIC if a new circuit',notif:'Not notifiable if a spur from an existing circuit. Notifiable if a new circuit.',
+ req:['30 mA RCD protection – required for sockets that can supply equipment outdoors','Weatherproof socket IP66 (with lid closed)','Through the wall in a sleeve, sealed; use SWA if buried or along a fence/garden','If buried: SWA at least 600 mm deep (450 mm under paths) with warning tape','Tests: R1+R2, insulation resistance, polarity, Zs, RCD'],
+ m:[['IP66 weatherproof double socket',P,PR.ipsock],['2.5 mm² T&E (m)',L,PR.te25],['20 mm conduit + fittings',1,PR.conduit],['Grommets, sealant, fixings',1,PR.seal+PR.clips]]})},
+{id:'light',name:'New light point / replace fitting',L:'Cable run (m)',P:'Number of lights',dL:5,dP:1,b:(L,P)=>({hrs:0.75*P+L*0.05+0.5,cert:'Minor Works certificate (new point) – none for like-for-like replacement, but test it',notif:'Not notifiable (unless in a bath/shower room zone).',
+ req:['Lighting circuit must have an earth (cpc) for metal (Class I) fittings','30 mA RCD protection for lighting circuits in homes (new work)','Bathroom: check the zone and IP rating','Tests: R1+R2, insulation resistance, polarity (switch in the line), Zs'],
+ m:[['Light fitting',P,PR.lamp],['1.0 mm² T&E (m)',L,PR.te10],['Wago connectors (pack)',1,PR.wago],['Switch',1,PR.switch1],['Clips & sundries',1,PR.clips]]})},
+{id:'downl',name:'Downlights',L:'Cable run (m)',P:'Number of downlights',dL:8,dP:6,b:(L,P)=>({hrs:1+P*0.6+L*0.04,cert:'Minor Works certificate (or EIC if a new circuit)',notif:'Not notifiable unless a new circuit or in a bath/shower room zone.',
+ req:['Fire-rated downlights where the ceiling is a fire barrier (e.g. under a bedroom or between flats)','Insulation-coverable (IC) rated if loft insulation will cover them','30 mA RCD protection for lighting in homes','Bathroom: IP65 in zone 1','Tests: R1+R2, insulation resistance, polarity, Zs'],
+ m:[['Fire-rated LED downlight',P,PR.dl],['1.0 mm² T&E (m)',L,PR.te10],['Wago connectors (pack)',Math.ceil(P/5),PR.wago],['Clips & sundries',1,PR.clips]]})},
+{id:'radial',name:'New socket radial circuit',L:'Cable run (m)',P:'Number of sockets',dL:20,dP:4,b:(L,P)=>({hrs:3+P*0.75+L*0.06,cert:'Electrical Installation Certificate (EIC)',notif:'Notifiable – new circuit. Notify via your scheme within 30 days.',
+ req:['Spare way in the consumer unit (and same make of RCBO)','20 A radial in 2.5 mm² or 32 A radial in 4 mm² (check installation method)','RCBO 30 mA Type A','Check maximum demand and the supply can take it','Full test of the new circuit + Ze, PFC','Label the circuit and update the circuit chart'],
+ m:[['RCBO 30 mA Type A',1,PR.rcbo32],['2.5 mm² T&E (m)',L,PR.te25],['Double switched socket',P,PR.dsock],['Back box 35 mm',P,PR.bbox],['Clips, grommets, sundries',1,PR.sund]]})},
+{id:'cooker',name:'Cooker / hob circuit',L:'Cable run (m)',P:'Number of cooker switches',dL:10,dP:1,b:(L,P)=>({hrs:3.5+L*0.06,cert:'Electrical Installation Certificate (EIC)',notif:'Notifiable – new circuit.',
+ req:['Size cable to the cooker rating (with diversity): usually 6 mm² on 32 A','Cooker switch (45 A double-pole) within 2 m of the cooker, not directly above the hob','RCBO 30 mA if the cable is in walls / the switch has a socket','Full test of the new circuit'],
+ m:[['RCBO 32 A 30 mA',1,PR.rcbo32],['6 mm² T&E (m)',L,PR.te6],['45 A cooker switch',P,PR.cook45],['Back box 47 mm',1+P,PR.bbox],['Cooker outlet plate',1,6],['Clips & sundries',1,PR.sund]]})},
+{id:'shower',name:'Electric shower circuit',L:'Cable run (m)',P:'Shower size (kW)',dL:12,dP:9,b:(L,P)=>({hrs:5+L*0.06,cert:'Electrical Installation Certificate (EIC)',notif:'Notifiable – new circuit in a bathroom.',
+ req:['Check supply fuse and main switch can take it (a '+P+' kW shower ≈ '+Math.round(P*1000/230)+' A)','Cable usually 10 mm² on 40/45 A for 8.5–10.5 kW (check installation method and length)','30 mA RCD protection – required in bathrooms','Double-pole isolator (pull-cord 45 A) outside zones or reachable by cord','Shower must be IPX4 (IPX5 if jets), bathroom zones checked, supplementary bonding if needed','Full test of the new circuit'],
+ m:[['RCBO 45 A 30 mA',1,PR.rcbo45],['10 mm² T&E (m)',L,PR.te10mm],['45 A pull-cord switch with neon',1,PR.pull45],['Pattress / back box',1,PR.sbox],['Clips & sundries',1,PR.sund]]})},
+{id:'fan',name:'Bathroom extractor fan',L:'Cable run (m)',P:'Number of fans',dL:5,dP:1,b:(L,P)=>({hrs:2.5*P+L*0.05,cert:'Minor Works certificate',notif:'Notifiable only if it is within the bath/shower zones or a new circuit (check Approved Document P).',
+ req:['Fan IP rating suits the zone (IPX4 in zones 1 & 2)','3-pole fan isolator outside the zones (for a timer fan)','30 mA RCD protection (bathroom)','Fed from the lighting circuit with a permanent live for the timer','Tests: R1+R2, insulation, polarity, Zs, RCD'],
+ m:[['Extractor fan with timer IPX4',P,PR.fan],['3-pole fan isolator',P,PR.fanIso],['1.5 mm² 3-core & earth (m)',L,1.20],['Ducting kit',P,PR.duct],['Clips & sundries',1,PR.clips]]})},
+{id:'cu',name:'Consumer unit replacement',L:'Meter tails / earth run (m)',P:'Number of circuits',dL:2,dP:8,b:(L,P)=>({hrs:6+P*0.4,cert:'Electrical Installation Certificate (EIC) + test results for every circuit',notif:'Notifiable – consumer unit replacement. You may need the DNO to pull the fuse.',
+ req:['Test every existing circuit BEFORE you start (insulation, continuity) – faults found must be fixed or reported before connecting','Metal (non-combustible) consumer unit in a dwelling','RCBOs (or RCDs) – 30 mA protection for sockets, lighting, bathrooms, hidden cables','SPD fitted (or risk assessment recorded)','Earthing conductor 16 mm² and main bonding 10 mm² checked/upgraded','Meter tails 25 mm²; DNO isolation needed if no isolator','Full EIC with schedule of test results; label everything'],
+ m:[['Metal consumer unit with main switch & SPD',1,PR.cu],['RCBO 30 mA Type A',P,PR.rcbo32],['Meter tails 25 mm² (pair)',1,PR.tails],['16 mm² earth cable (m)',L,PR.earth16],['10 mm² bonding cable (m)',6,PR.bond10],['BS 951 earth clamps',2,PR.clamp],['Labels set',1,PR.labels],['Sundries',1,PR.sund]]})},
+{id:'ev',name:'EV charger (7 kW)',L:'Cable run (m)',P:'Number of chargers',dL:10,dP:1,b:(L,P)=>({hrs:5+L*0.08,cert:'Electrical Installation Certificate (EIC)',notif:'Notifiable – new circuit. Also notify the DNO (connect and notify).',
+ req:['Check maximum demand – 7 kW ≈ 32 A; may need load management','PME earthing: charger with open-PEN protection, or a separate earth rod (TT) – BS 7671 section 722','30 mA RCD Type A + 6 mA DC detection (most chargers have it built in) – or Type B RCD','Dedicated circuit, usually 6 mm² SWA (size for length and volt drop)','Outdoor isolator IP65; cable protected','Full test of the new circuit + earth rod test if TT'],
+ m:[['7 kW smart charger',P,PR.ev],['RCBO 40 A 30 mA Type A',P,PR.rcbo45],['6 mm² 3-core SWA (m)',L,PR.swa6],['SWA glands (pair)',P,PR.glands],['40 A IP65 isolator',P,PR.iso40],['Earth rod kit (if TT)',1,PR.rod],['Clips & sundries',1,PR.sund]]})},
+{id:'outb',name:'Supply to garage / outbuilding',L:'Cable run (m)',P:'Circuits in outbuilding',dL:15,dP:2,b:(L,P)=>({hrs:5+P*0.75+L*0.08,cert:'Electrical Installation Certificate (EIC)',notif:'Notifiable – new circuit.',
+ req:['SWA cable, size for load, length and volt drop; buried 600 mm deep with warning tape (or clipped high)','Protective device in the house consumer unit','Small consumer unit in the outbuilding with RCBOs','Earthing: PME may need to be converted to TT at the outbuilding (earth rod), especially with metal/water services','30 mA RCD for sockets and outdoor equipment','Full test incl. earth rod resistance if TT'],
+ m:[['RCBO 32 A 30 mA (house)',1,PR.rcbo32],['6 mm² 3-core SWA (m)',L,PR.swa6],['SWA glands (pair)',1,PR.glands],['Garage consumer unit 2–4 way',1,PR.minicu],['MCB / RCBO for outbuilding circuits',P,PR.rcbo32],['Earth rod kit',1,PR.rod],['Warning tape & sundries',1,PR.sund]]})},
+{id:'eicr',name:'EICR (periodic inspection)',L:'—',P:'Number of circuits',dL:0,dP:8,b:(L,P)=>({hrs:2+P*0.3,cert:'Electrical Installation Condition Report (EICR)',notif:'Not notifiable.',
+ req:['Agree extent and limitations with the client first','Get previous certificates','Allow time to write the report','Use the Checklist tab in Periodic mode'],m:[]})},
+{id:'fault',name:'Fault finding',L:'—',P:'Estimated hours',dL:0,dP:2,b:(L,P)=>({hrs:P,cert:'Minor Works if you alter a circuit; otherwise a written note of what you found',notif:'Not notifiable (unless the repair is a new circuit or consumer unit).',
+ req:['Safe isolation before you open anything','Insulation resistance per circuit to find the faulty one','Check RCD trips: often a neutral–earth fault or a faulty appliance','Agree an hourly rate with the client before you start'],m:[]})}];
+
+
+const TK={safe:['Voltage indicator (GS38) + proving unit','Lock-off kit & danger labels','Multifunction tester (MFT)','VDE insulated screwdrivers (flat & Pozi)','Wire strippers, side cutters, cable knife','PPE: safety glasses, gloves, safety boots'],
+drill:['Cordless drill/driver','6 mm masonry bit + wall plugs','Cable & pipe detector (check before drilling)'],
+sds:['SDS drill','Long SDS bit 22–25 mm × 450 mm+ (through-wall hole)','Dust mask & ear defenders'],
+step:['Platform step ladder (EN 131 Professional)'],
+chase:['Wall chaser, or SDS with chasing chisel','Plaster/filler & filling knife'],
+lift:['Floorboard saw, bolster & claw hammer (lifting boards)'],
+fish:['Cable rods / fish tape'],
+loft:['Head torch','Crawl board for the loft'],
+swa:['Hacksaw or SWA stripping tool','2 × adjustable or gland spanners (20–25 mm)'],
+dig:['Spade + trenching spade or mattock','CAT scanner (hire ~£30/day) to find buried services'],
+general:['Tape measure, spirit level, pencil','Hammer & silicone gun','Dust sheets & vacuum','RCD-protected extension lead']};
+const TOOLS={extlight:['safe','drill','sds','step','general'],gardenlight:['safe','sds','drill','step','swa','dig','Sand (to bed the cable, optional)','general'],
+socket:['safe','drill','Back box cutter or SDS + chisel','fish','lift','chase','general'],outsock:['safe','drill','sds','general'],
+light:['safe','step','drill','loft','general'],downl:['safe','step','Downlight hole saw (right size for the fitting)','loft','general'],
+radial:['safe','drill','sds','chase','lift','fish','loft','general'],cooker:['safe','drill','chase','lift','general'],
+shower:['safe','drill','sds','step','lift','loft','general'],fan:['safe','step','Core drill 107–110 mm (for 100 mm duct)','sds','loft','general'],
+cu:['safe','Torque screwdriver','Large cable cutters (meter tails)','Label printer','drill','Torch / work light (power is off)','general'],
+ev:['safe','sds','drill','swa','step','general'],outb:['safe','sds','drill','swa','dig','Earth rod driver / lump hammer','general'],
+eicr:['safe','step','Torch','Plug-in RCD test lead / socket tester','Label printer','general'],fault:['safe','Socket tester','Torch','Clamp meter','general']};
+const toolList=id=>(TOOLS[id]||['safe','general']).flatMap(x=>TK[x]||[x]);
+JOBS.splice(1,0,{id:'gardenlight',name:'Garden wall light (detached wall, SWA)',L:'House to wall distance (m)',P:'Number of lights',dL:10,dP:1,b:(L,P)=>({hrs:2.5+P*0.75+L*0.35,cert:'Minor Works certificate (spur from an existing circuit) – EIC if a new circuit',notif:'Not notifiable if spurred from an existing circuit. Notifiable if you run a new circuit from the consumer unit.',
+ req:['30 mA RCD protection – required for outdoor equipment (use an RCD fused spur if the circuit has none)','Switched fused spur with a 3 A fuse if taking power from a socket circuit','Armoured cable (SWA) for the buried run across the garden and up the wall','Bury about 600 mm deep in a garden (450 mm under paths), warning tape about 150 mm above; ducting makes future repairs easier','Earth the SWA armour through the glands at both ends; use the third core as the circuit earth (cpc)','Light at least IP65; clip the SWA tight up the wall','Tests: R1+R2 (including the SWA run), insulation resistance, polarity, Zs, RCD'],
+ m:[['Outdoor light IP65 (PIR or dusk-to-dawn)',P,30],['Switched fused spur, 3 A fuse (RCD type if no RCD ≈ £30)',1,6],['Back box',1,PR.bbox],['1.5 mm² T&E (m)',3,PR.te15],['1.5 mm² 3-core SWA (m)',Math.ceil(L+2*P+1),1.80],['SWA gland kit CW20S (per end)',1+P,6],['IP66 junction box',1+P,PR.ipjb],['Through-wall sleeve & grommet',1,3],['Silicone sealant',1,PR.seal],['SWA cleats / clips',4,1.5],['Masonry plugs & stainless screws',1,4],['Cable warning tape',1,5],['Ducting (m, optional)',L,1.5]]})});
+const plBlank=()=>({job:'extlight',L:5,P:1,items:null,hrs:null,rate:45,mk:15,other:0,vat:false,notes:'',client:'',ai:null});
+st.pl=Object.assign(plBlank(),st.pl||{});
+st.tab=st.tab||'check';
+let SAMPLE=null,photoBlob=null,aiBusy=false;
+const money=x=>'£'+(Math.round(x*100)/100).toFixed(2);
+function jobCalc(){const j=JOBS.find(x=>x.id===st.pl.job)||JOBS[0];return{j,r:j.b(num(st.pl.L)||0,num(st.pl.P)||0)}}
+function loadTemplate(){const{r}=jobCalc();st.pl.items=r.m.map(x=>({n:x[0],q:Math.round(x[1]*10)/10,p:x[2]}));st.pl.hrs=Math.round(r.hrs*2)/2;st.pl.ai=null}
+function totals(){const p=st.pl,mat=(p.items||[]).reduce((a,i)=>a+(num(i.q)||0)*(num(i.p)||0),0),matM=mat*(1+(num(p.mk)||0)/100),lab=(num(p.hrs)||0)*(num(p.rate)||0),oth=num(p.other)||0,sub=matM+lab+oth,vat=p.vat?sub*0.2:0;return{mat,matM,lab,oth,sub,vat,tot:sub+vat}}
+function planHTML(){const p=st.pl,{j,r}=jobCalc(),ai=p.ai;if(!p.items)loadTemplate();
+ const reqs=ai?ai.requirements:r.req,cert=ai?ai.certificate:r.cert,notif=ai?ai.notifiable:r.notif;
+ return`<div class="guide"><h3>Job planner</h3><p>Pick a job (works offline), or take a photo / describe the job and let Claude work it out. You get what's required, a materials list and a price you can edit. Prices are typical UK retail prices inc. VAT (Dec 2026) – change them to what you pay.</p></div>
+ <section class="pcard" id="aiBox"><h2>Photo or description</h2>
+  <p class="help" id="aiNote">Checking whether photo analysis is available…</p>
+  <div id="aiCtl" hidden>
+   <label class="pbtn"><input type="file" accept="image/*" id="photo" hidden>Take or choose a photo</label>
+   <img id="pv" alt="" hidden>
+   <label for="desc" style="display:block;font-weight:600;margin:10px 0 4px">Describe the job</label>
+   <textarea id="desc" class="ta" placeholder="e.g. Install a PIR security light above the back door, about 4 m from the hall light switch. House is 1990s, plastic consumer unit.">${esc(p.desc||'')}</textarea>
+   <button class="btn pri wide" type="button" id="askAI">Work out this job</button>
+   <p class="help" id="aiStatus" role="status"></p>
+  </div>
+ </section>
+ <section class="pcard"><h2>${ai?'Job: '+esc(ai.title):'Or pick a job template'}</h2>
+  ${ai?`<p class="help">${esc(ai.summary)}</p><button class="btn" type="button" id="clearAI">Use a template instead</button>`:
+  `<label for="jobSel" class="lab">Type of job</label>${HQ('Pick the closest job. You can change any material, quantity or price afterwards.')}<select id="jobSel" class="inp">${JOBS.map(x=>`<option value="${x.id}" ${x.id===p.job?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
+  <div class="two">${j.L!=='—'?`<div><label for="pL" class="lab">${esc(j.L)}</label>${HQ('Walk the real route the cable takes (up walls, across ceilings) and measure it. The app adds nothing here – add about 10% spare yourself.')}<input id="pL" class="inp" inputmode="decimal" value="${esc(p.L)}"></div>`:''}<div><label for="pP" class="lab">${esc(j.P)}</label>${HQ('How many of the item you are fitting (or the kW for a shower, hours for fault finding).')}<input id="pP" class="inp" inputmode="decimal" value="${esc(p.P)}"></div></div>
+  <button class="btn wide" type="button" id="reload">Recalculate materials & hours</button>`}
+ </section>
+ <section class="pcard"><h2>What you need to know</h2>
+  <ul class="req">${(reqs||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  ${ai&&ai.questions&&ai.questions.length?`<h4 class="sub">Check on site</h4><ul class="req q">${ai.questions.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  ${ai&&ai.safety&&ai.safety.length?`<h4 class="sub">Safety</h4><ul class="req s">${ai.safety.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  <div class="facts"><div><b>Certificate</b>${esc(cert)}</div><div><b>Building Regs (Part P)</b>${esc(notif)}</div></div>
+ </section>
+ <section class="pcard"><h2>Tools &amp; equipment</h2><p class="help">Tick each one as you load the van.</p>
+  <div class="tools">${(ai&&ai.tools&&ai.tools.length?ai.tools:toolList(p.job)).map((x,k)=>`<label class="tk"><input type="checkbox" data-tk="${esc(x)}" ${(p.tk||{})[x]?'checked':''}><span>${esc(x)}</span></label>`).join('')}</div>
+  <button class="btn wide" type="button" id="clearTk">Untick all</button>
+ </section>
+ <section class="pcard"><h2>Materials</h2>
+  <p class="help">Tap a name, quantity or price to change it. "£ each" = what you pay your supplier for one. The line total and the job total update by themselves.</p>
+  <div class="mats" id="mats">${matsHTML()}</div>
+  <button class="add" type="button" id="addItem">+ Add item</button>
+ </section>
+ <section class="pcard"><h2>Price</h2>
+  <div class="two"><div><label for="pHrs" class="lab">Labour hours (incl. testing & certificate)</label>${HQ('All your time on site: the work, testing, the certificate and tidying up. Add travel time if you charge for it.')}<input id="pHrs" class="inp" inputmode="decimal" value="${esc(p.hrs)}"></div>
+  <div><label for="pRate" class="lab">Your hourly rate £</label>${HQ('What you charge per hour. Typical in the UK: £40–£60. If you think in day rates, divide by 8.')}<input id="pRate" class="inp" inputmode="decimal" value="${esc(p.rate)}"></div>
+  <div><label for="pMk" class="lab">Markup on materials %</label>${HQ('Extra added on top of what the materials cost you – covers collecting them, waste and guarantees. 10–20% is common.')}<input id="pMk" class="inp" inputmode="decimal" value="${esc(p.mk)}"></div>
+  <div><label for="pOth" class="lab">Other costs £ (parking, waste, notification)</label>${HQ('Anything else: parking, congestion charge, skip/waste, Building Control notification fee.')}<input id="pOth" class="inp" inputmode="decimal" value="${esc(p.other)}"></div></div>
+  <label class="chk"><input type="checkbox" id="pVat" ${p.vat?'checked':''}> Add VAT 20% (only if you are VAT-registered – then enter material prices ex-VAT)</label>
+  <div class="tot" id="tot">${totHTML()}</div>
+  <p class="help">UK guide prices for comparison (2026): extra socket £80–£250 · external security light £160–£320 · outdoor socket £110–£250 · consumer unit £450–£1,100 · electric shower £350–£700 · EV charger £800–£1,500 · EICR £120–£350. Electricians typically charge £40–£60 an hour.</p>
+  <label for="pNotes" class="lab">Notes for the quote</label>${HQ('Anything the customer should know: what is included, what is not (e.g. making good / decorating), how long the quote is valid.')}<textarea id="pNotes" class="ta">${esc(p.notes)}</textarea>
+  <button class="btn pri wide" type="button" id="copyQuote">Copy quote</button>
+ </section>`}
+function matsHTML(){return(st.pl.items||[]).map((i,k)=>`<div class="mrow"><input class="inp mn" aria-label="Item" data-mi="${k}" data-mf="n" value="${esc(i.n)}"><div class="mq"><label>Qty<input class="inp" inputmode="decimal" data-mi="${k}" data-mf="q" value="${esc(i.q)}"></label><label>£ each<input class="inp" inputmode="decimal" data-mi="${k}" data-mf="p" value="${esc(i.p)}"></label><span class="lt" id="lt${k}">${money((num(i.q)||0)*(num(i.p)||0))}</span><button type="button" class="del" data-delm="${k}" aria-label="Remove item">✕</button></div></div>`).join('')||'<p class="help">No materials for this job.</p>'}
+function totHTML(){const t=totals();return`<div><span>Materials</span><b>${money(t.mat)}</b></div><div><span>Materials + markup</span><b>${money(t.matM)}</b></div><div><span>Labour (${num(st.pl.hrs)||0} h)</span><b>${money(t.lab)}</b></div>${t.oth?`<div><span>Other</span><b>${money(t.oth)}</b></div>`:''}${st.pl.vat?`<div><span>VAT 20%</span><b>${money(t.vat)}</b></div>`:''}<div class="grand"><span>Total price</span><b>${money(t.tot)}</b></div>`}
+function quoteText(){const p=st.pl,{j,r}=jobCalc(),ai=p.ai,t=totals();const L=['QUOTE – '+(ai?ai.title:j.name),''];
+ if(ai)L.push(ai.summary,'');L.push('Materials:');(p.items||[]).forEach(i=>L.push(' - '+i.n+' × '+i.q+' @ '+money(num(i.p)||0)+' = '+money((num(i.q)||0)*(num(i.p)||0))));
+ L.push('','Materials (inc. markup): '+money(t.matM),'Labour: '+(num(p.hrs)||0)+' h @ '+money(num(p.rate)||0)+' = '+money(t.lab));if(t.oth)L.push('Other: '+money(t.oth));if(p.vat)L.push('VAT 20%: '+money(t.vat));
+ L.push('TOTAL: '+money(t.tot),'','Includes testing and '+(ai?ai.certificate:r.cert)+'.',(ai?ai.notifiable:r.notif));if(p.notes)L.push('',p.notes);return L.join('\n')}
+function renderPlan(){$('planView').innerHTML=planHTML();setupAI()}
+function setTab(t){st.tab=t;save();['check','plan','wz','codes'].forEach(x=>document.body.classList.toggle('t-'+x,t===x));document.querySelectorAll('#tabs button').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});if(t==='plan')renderPlan();if(t==='wz')renderWz();if(t==='codes')renderCodes();window.scrollTo(0,0)}
+function setupAI(){const note=$('aiNote'),ctl=$('aiCtl');if(!note)return;
+ if(SAMPLE){note.textContent=(AI_IMG?'Take a photo of where the work will go and/or describe the job.':'Describe the job (photos are not available here).')+' Claude works out what is needed. Needs internet. Always check on site – it is an estimate.';ctl.hidden=false;const pb=document.querySelector('.pbtn');if(pb)pb.hidden=!AI_IMG}
+ else note.textContent=SAMPLE===false?'Photo analysis is only available when you open this inside Claude with internet. Use a template below – they work offline.':'Checking whether photo analysis is available…'}
+async function shrink(file){const bmp=await createImageBitmap(file),s=Math.min(1,1280/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',0.85))}
+async function askAI(){if(aiBusy||!SAMPLE)return;const desc=($('desc').value||'').trim(),stt=$('aiStatus');
+ if(!desc&&!photoBlob){stt.textContent='Add a photo or a description first.';return}
+ aiBusy=true;$('askAI').disabled=true;stt.textContent='Working it out… this can take up to a minute.';
+ const prompt=`You are an experienced UK electrician and estimator helping a newly qualified electrician plan a job in England. Follow BS 7671:2018+A2 (18th Edition), Approved Document P, and GN3. Prices in GBP, typical UK trade-counter retail prices including VAT (Screwfix/Toolstation level) as of late 2026.
+Job description from the electrician: """${desc||'(none – use the photo)'}"""
+${photoBlob?'A photo of the location is attached. Use what you can see (wall type, existing fittings, consumer unit type, outdoors/indoors, distances).':''}
+Return ONLY JSON with this exact shape:
+{"title":"short job name","summary":"2-3 sentences in plain English: what the job involves and how you would do it","requirements":["each regulation/safety requirement, e.g. 30 mA RCD needed and why, IP rating, cable type and size, earthing, safe zones, isolation"],"questions":["things to check on site that change the job or price"],"safety":["key safety warnings"],"tools":["every tool and piece of equipment needed: access (which ladder), drill and bit sizes, digging tools, safe isolation and test kit, PPE"],"materials":[{"item":"name","qty":number,"price":number}],"labour_hours":number,"certificate":"which certificate (EIC / Minor Works / EICR) and why","notifiable":"whether notifiable under Part P in England and why"}
+Use simple words for a beginner. Include testing time in labour_hours. If the photo or description is unclear, say what you assumed in the summary.`;
+ try{const opts={modelTier:'default'};if(photoBlob&&AI_IMG)opts.images=[photoBlob];const res=await SAMPLE.json(prompt,opts);
+  const arr=a=>Array.isArray(a)?a.map(x=>String(x)).slice(0,20):[];
+  const ai={title:String(res.title||'Job'),summary:String(res.summary||''),requirements:arr(res.requirements),questions:arr(res.questions),safety:arr(res.safety),tools:arr(res.tools),certificate:String(res.certificate||''),notifiable:String(res.notifiable||'')};
+  st.pl.ai=ai;st.pl.desc=desc;st.pl.items=(Array.isArray(res.materials)?res.materials:[]).slice(0,40).map(m=>({n:String(m.item||m.name||''),q:num(m.qty)??1,p:num(m.price)??0}));
+  st.pl.hrs=num(res.labour_hours)??st.pl.hrs;save();renderPlan();toast('Job worked out – check it on site')}
+ catch(err){stt.textContent=err&&err.code==='not_granted'?'Photo analysis was not allowed. Use a template instead.':err&&err.code==='rate_limited'?'Too many requests – wait a minute and try again.':'Sorry, that didn\'t work. Check your internet and try again, or use a template.'}
+ finally{aiBusy=false;const b=$('askAI');if(b)b.disabled=false}}
+function updPrice(){const t=$('tot');if(t)t.innerHTML=totHTML()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.tab){setTab(b.dataset.tab);return}
+ if(b.id==='reload'){loadTemplate();save();renderPlan();return}
+ if(b.id==='clearAI'){st.pl.ai=null;loadTemplate();save();renderPlan();return}
+ if(b.id==='addItem'){st.pl.items.push({n:'',q:1,p:0});save();$('mats').innerHTML=matsHTML();updPrice();return}
+ if(b.dataset.delm!=null){st.pl.items.splice(+b.dataset.delm,1);save();$('mats').innerHTML=matsHTML();updPrice();return}
+ if(b.id==='askAI'){askAI();return}
+ if(b.id==='clearTk'){st.pl.tk={};save();document.querySelectorAll('[data-tk]').forEach(c=>c.checked=false);return}
+ if(b.id==='copyQuote'){const q=quoteText();try{navigator.clipboard.writeText(q).then(()=>toast('Quote copied'),()=>toast('Copy blocked – long-press the notes box to copy'))}catch(err){toast('Copy blocked')}}});
+document.addEventListener('input',e=>{const el=e.target,d=el.dataset,p=st.pl;
+ if(d.mi!=null){const it=p.items[+d.mi];if(!it)return;it[d.mf]=el.value;const lt=$('lt'+d.mi);if(lt)lt.textContent=money((num(it.q)||0)*(num(it.p)||0));save();updPrice();return}
+ const map={pL:'L',pP:'P',pHrs:'hrs',pRate:'rate',pMk:'mk',pOth:'other',pNotes:'notes',desc:'desc'};
+ if(map[el.id]){p[map[el.id]]=el.value;save();if(['pHrs','pRate','pMk','pOth'].includes(el.id))updPrice()}});
+document.addEventListener('change',async e=>{const el=e.target;
+ if(el.id==='jobSel'){const j=JOBS.find(x=>x.id===el.value);st.pl.job=el.value;st.pl.L=j.dL;st.pl.P=j.dP;loadTemplate();save();renderPlan();return}
+ if(el.id==='pL'||el.id==='pP'){loadTemplate();save();$('mats').innerHTML=matsHTML();const h=$('pHrs');if(h)h.value=st.pl.hrs;updPrice();return}
+ if(el.id==='pVat'){st.pl.vat=el.checked;save();updPrice();return}
+ if(el.dataset&&el.dataset.tk!=null){st.pl.tk=st.pl.tk||{};st.pl.tk[el.dataset.tk]=el.checked;save();return}
+ if(el.id==='photo'&&el.files&&el.files[0]){try{photoBlob=await shrink(el.files[0]);const pv=$('pv');pv.src=URL.createObjectURL(photoBlob);pv.hidden=false}catch(err){photoBlob=null;$('aiStatus').textContent='Could not read that photo – try another.'}}});
+// ask-Claude capability (only inside Claude; null/absent elsewhere)
+let AI_IMG=false;
+(function(){const cl=window.claude;if(cl&&typeof cl.use==='function'){cl.use('sample').then(async s=>{if(s){SAMPLE=s;try{const lim=await s.limits();AI_IMG=!!(lim&&lim.images)}catch(e){AI_IMG=false}}else SAMPLE=false;setupAI()}).catch(()=>{SAMPLE=false;setupAI()})}else{SAMPLE=false}})();
+/* ================= STEP-BY-STEP WIZARD ================= */
+const O=(v,l,s)=>({v,l,s});
+const ITEMS=[O('light','A light','Wall, ceiling or security light'),O('downl','Downlights','Spotlights set into the ceiling'),O('socket','A socket','13 A plug socket'),O('fan','An extractor fan','Bathroom or kitchen'),O('shower','An electric shower',''),O('cooker','A cooker or hob',''),O('ev','An EV car charger',''),O('cu','Consumer unit (fuse board)','')];
+const BIG=['shower','cooker','ev'];
+const isNewC=a=>a.kind==='newc'||(a.kind==='add'&&(BIG.includes(a.item)||a.item==='cu'));
+const WQ=[
+{id:'kind',q:'What kind of job is it?',opts:[O('replace','Replace something already there','Like-for-like: same type of thing, same place'),O('add','Add to a circuit that is already there','e.g. an extra light, socket or spur'),O('newc','New circuit or new installation','Its own breaker in the consumer unit, or a rewire')],
+ where:'• REPLACE = take out an old item and fit the same type in the same place, using the cable that is already there (e.g. old light → new light, old shower → new shower of the same power).\n• ADD = an extra item taken from a circuit that already exists (e.g. a new socket spurred off the ring, a new light off the lighting circuit).\n• NEW CIRCUIT = a brand-new cable from the consumer unit with its own breaker (e.g. shower, EV charger, cooker), or a whole new installation / rewire. A consumer unit change also counts here or as a replacement.'},
+{id:'item',q:'What are you fitting?',opts:ITEMS},
+{id:'where',q:'Where is it going?',show:a=>a.item!=='cu',opts:a=>[O('room','Inside – a normal room','Living room, bedroom, hall'),O('kitchen','Inside – kitchen',''),O('bath','Bathroom or shower room',''),O('loft','Loft, garage or shed (inside)',''),O('outHouse','Outside – on the house wall',''),O('outAway','Outside – away from the house','Garden wall, fence, shed, driveway post')].filter(o=>a.item==='shower'?o.v==='bath':a.item==='ev'?['outHouse','outAway','loft'].includes(o.v):a.item==='fan'?['bath','kitchen','room','loft'].includes(o.v):a.item==='cooker'?o.v==='kitchen':true),
+ where:'Just choose where the new thing will be fixed. This decides how waterproof it must be (IP rating) and what cable to use.'},
+{id:'zone',q:'How close is it to the bath or shower?',show:a=>a.where==='bath',opts:[O('z0','Inside the bath or shower tray','Zone 0'),O('z1','Directly above the bath or shower tray, up to 2.25 m high','Zone 1'),O('z2','Within 60 cm of the edge of the bath or shower, up to 2.25 m high','Zone 2'),O('zout','Further away than that','Outside the zones')],
+ where:'Use a tape measure from the edge of the bath or shower tray.\n• Zone 0 = inside the bath/tray.\n• Zone 1 = straight above the bath/tray, up to 2.25 m from the floor.\n• Zone 2 = 60 cm out from the edge of the bath/tray (and up to 2.25 m high).\n• Anywhere else in the room = outside the zones.'},
+{id:'wet',q:'Will water get on it?',show:a=>['outHouse','outAway'].includes(a.where),opts:[O('cover','Under a porch or canopy','Stays fairly dry'),O('rain','Open to the rain',''),O('jets','Rain AND hosepipe or jet washer','e.g. driveway, patio')],
+ where:'Stand where it will be fitted and look up. Is there a roof, porch or canopy over it? Will anyone clean the area with a hose or jet washer?'},
+{id:'power',q:'Where will the power come from?',show:a=>a.kind==='add'&&!isNewC(a),opts:a=>[O('lightc','From a light or light switch nearby','Lighting circuit'),O('sockc','From a socket nearby','Socket circuit'),O('newc','A new circuit from the consumer unit','Its own breaker'),O('unsure','Not sure','')].filter(o=>a.item==='socket'?o.v!=='lightc':true),
+ where:'Lights normally take power from a lighting circuit (thin cable, 1.0 or 1.5 mm², on a 6 A breaker).\nSockets take power from a socket circuit (thicker 2.5 mm² cable, on a 32 A or 20 A breaker).\nLook at the labels next to the breakers in the consumer unit (fuse box), e.g. "Lights upstairs", "Sockets kitchen".\nNot sure? Choose "Not sure" – the app will tell you what to check.'},
+{id:'earth',q:'Does that circuit have an earth wire?',show:a=>!isNewC(a)&&a.item!=='cu',opts:[O('yes','Yes','I can see a green/yellow or bare copper earth'),O('no','No','There is no earth wire'),O('unsure','I haven\'t checked yet','')],
+ where:'1. Switch OFF that circuit at the consumer unit and lock it off.\n2. Prove it is dead with your voltage indicator (test it on the proving unit before and after).\n3. Unscrew the light switch, ceiling rose or socket faceplate you will take power from.\n4. Look at the terminal marked E or ⏚.\nYES = a green/yellow wire, or a bare copper wire (it should have green/yellow sleeving).\nNO = nothing in the earth terminal. Common with old red/black lighting.'},
+{id:'rcd',q:'Is that circuit protected by a 30 mA RCD?',show:a=>!isNewC(a)&&a.item!=='cu',opts:[O('yes','Yes',''),O('no','No',''),O('unsure','Not sure','')],
+ where:'Look in the consumer unit (fuse box):\n• An RCD is a wider switch with a button marked T or Test, labelled "RCD" and "30 mA" (or IΔn 0.03 A). It protects all the breakers on its side of the board.\n• An RCBO is a single breaker with its own Test button and "30 mA" on it. It protects only its own circuit.\n• If the board only has plain breakers (no Test buttons) or old fuses = NO RCD.\nTip: warn the occupier, then press the Test button – if your circuit goes off, it is protected.'},
+{id:'kw',q:'What is the power rating?',type:'num',unit:'kW',show:a=>['shower','cooker','ev'].includes(a.item),def:a=>a.item==='shower'?9.5:a.item==='ev'?7:10,
+ where:'It is printed on the appliance label, the box or in the manual, e.g. "9.5 kW". Home EV chargers are usually 7 kW. For a cooker, use the total rating on its label.'},
+{id:'mainfuse',q:'What size is the supplier\'s main fuse?',show:a=>BIG.includes(a.item)||a.item==='cu',opts:[O('60','60 A',''),O('80','80 A',''),O('100','100 A',''),O('unsure','I can\'t see it','')],
+ where:'Find the supplier\'s cut-out: the black or grey box where the big supply cable comes in, next to the meter. The fuse carrier usually has a label such as "100 A".\nDo NOT open it – it is sealed and belongs to the electricity supplier.'},
+{id:'earthsys',q:'What type of earthing does the house have?',show:a=>a.item==='ev'||a.item==='cu'||a.where==='outAway',opts:[O('tncs','TN-C-S (PME)',''),O('tns','TN-S',''),O('tt','TT (earth rod)',''),O('unsure','Not sure','')],
+ where:'Look at the supplier\'s cut-out by the meter:\n• A label saying "PME", or the main earth wire connected to the neutral block on the cut-out = TN-C-S (PME). Most common in UK homes.\n• The main earth wire clamped to the metal sheath of the supply cable = TN-S.\n• No earth from the supplier, and an earth rod in the ground outside = TT.'},
+{id:'len',q:'How long is the cable route?',type:'num',unit:'metres',show:a=>a.kind!=='replace'&&a.item!=='cu',def:a=>a.where==='outAway'?10:5,
+ where:'Walk the route the cable will actually take (up walls, along the ceiling, round corners – not a straight line), from where the power comes from to the new item. Measure it with a tape. The app adds 10% spare for you.'},
+{id:'circ',q:'How many circuits will the board have?',type:'num',unit:'circuits',show:a=>a.item==='cu',def:()=>8,where:'Count the breakers or fuses in the old board (ignore spare ways). Add any new circuits you are adding at the same time.'},
+{id:'qty',q:'How many are you fitting?',type:'num',unit:'',show:a=>!BIG.includes(a.item)&&a.item!=='cu',def:a=>a.item==='downl'?6:1,where:'Count how many of the same item you are fitting on this job.'},
+{id:'wall',q:'What is the wall or ceiling made of?',opts:[O('brick','Brick or block','Solid when you knock'),O('board','Plasterboard','Sounds hollow when you knock'),O('wood','Wood',''),O('unsure','Not sure','')],
+ where:'Knock on it: a hollow sound = plasterboard; a solid sound = brick or block.\nOr drill a small test hole: red or grey dust = brick/block; white dust that turns to paper = plasterboard.'},
+{id:'height',q:'How high is it?',show:a=>a.item!=='cu',opts:[O('reach','I can reach it standing on the floor',''),O('step','Up to about 3 m','Step ladder'),O('high','Higher than 3 m','Tower or long ladder')],where:'Measure from the floor or ground to where it will be fixed.'}];
+
+
+const WX={
+kind:{why:'Replacing, adding and new circuits have different rules for RCDs, certificates and Building Regs (Part P).',cant:'Fitting a bigger or more powerful item than the old one (e.g. 10.5 kW shower replacing an 8.5 kW)? That is NOT like-for-like – choose "New circuit" or ask your supervisor.'},
+circ:{why:'Each circuit needs its own RCBO and a full set of test results.',chips:()=>[6,8,10,12,14]},
+item:{why:'Each job has its own rules – this decides everything that follows.',cant:'Fitting two different things (e.g. a socket AND a light)? Do them one at a time – run the questions twice.'},
+where:{why:'This decides how waterproof it must be (IP rating), the cable type, and whether you need an RCD.',cant:'A porch or conservatory that gets wet? Choose "Outside – on the house wall". A cellar that is damp? Choose "Loft, garage or shed".'},
+zone:{why:'Bathrooms are split into zones. The nearer the water, the more waterproof the equipment must be.',cant:'Right on the line between two zones? Choose the closer one to the water – the stricter zone is always the safe choice.'},
+wet:{why:'This decides the IP rating: IP44 under cover, IP65 in the rain, IP66 for hosepipes and jet washers.',cant:'Not sure? Choose "Open to the rain" – it is the safer choice and the fitting will last longer.'},
+power:{why:'This decides the fuse or breaker, the cable size and which certificate you fill in.',cant:'Warn the occupier, then switch breakers off one at a time and see which one turns off the nearby light or socket. Label it. Still unsure? Ask your supervisor.'},
+earth:{why:'Metal fittings and all sockets MUST be earthed – without an earth a fault can make the metal live.',cant:'Can\'t tell? Choose "I haven\'t checked yet" – the app will remind you to check before you buy anything. Never guess.'},
+rcd:{why:'Work outdoors, in bathrooms, on sockets and on lighting in homes all needs 30 mA RCD protection.',cant:'Very old board (rewireable fuses, no Test buttons)? Assume NO RCD – you will add an RCD fused spur or an RCBO.'},
+kw:{why:'The power decides the cable size and the breaker size.',cant:'Can\'t find a label? Search the make and model number online, or tap one of the typical values above.',replace:true,more:a=>a.item==='shower'?'Look on the rating label inside the shower cover (power OFF first), on the box, or in the manual. It says something like "9.5 kW". Most electric showers are 7.5–10.5 kW.':a.item==='ev'?'Look on the charger\'s spec sheet or box. Home chargers are usually 7 kW (single-phase). 22 kW needs a three-phase supply – ask your supervisor.':'Look on the data plate – often on the edge of the oven door frame, under the hob, on the back, or in the manual. Add the oven AND hob together if they are on the same circuit.',chips:a=>a.item==='shower'?[7.5,8.5,9.5,10.5]:a.item==='ev'?[3.6,7]:[3,6,9,12]},
+mainfuse:{why:'A big load (shower, EV, cooker) can overload a small supply.',cant:'Can\'t see it? Old houses often have 60 A, newer ones 80–100 A. You can ask the electricity network operator (call 105 in the UK) or check an old certificate.'},
+earthsys:{why:'PME (TN-C-S) has special rules for EV chargers and outbuildings.',cant:'Not sure? Look on the front page of an old EIC or EICR – it says the earthing system. Or take a photo of the meter area and ask your supervisor.'},
+len:{why:'Decides how much cable to buy, the price, and whether a long run needs a thicker cable (voltage drop).',cant:'Can\'t measure the hidden part? Estimate: each floor is about 2.5–3 m high, plus the distance across the ceiling or loft.',chips:()=>[3,5,10,15,20]},
+qty:{why:'Used for the materials list and the time it takes.',chips:()=>[1,2,3,4,6,8]},
+wall:{why:'Decides the fixings, drill bits and how you make the hole.',cant:'Still not sure? Drill a small test hole in a hidden spot first.'},
+height:{why:'Decides whether you need a step ladder or a tower. Never stand on chairs, boxes or the bath.',cant:'Working over stairs? You will need a stair ladder or a small tower – ask your supervisor.'}};
+st.wz=Object.assign({step:0,a:{}},st.wz||{});
+if(!st.wz.a.kind&&Object.keys(st.wz.a).length)st.wz={step:0,a:{}};
+const wqVisible=()=>WQ.filter(q=>!q.show||q.show(st.wz.a));
+const optsOf=q=>typeof q.opts==='function'?q.opts(st.wz.a):q.opts;
+const isOut=a=>['outHouse','outAway'].includes(a.where);
+function ipNeed(a){
+ if(a.where==='bath'){if(a.zone==='z0')return['IPX7','Inside the bath or shower tray – only equipment made for zone 0 (usually 12 V SELV).'];
+  if(a.zone==='z1')return['IPX4 minimum',(a.item==='downl'?'Most zone 1 downlights are IP65. ':'')+'Use IPX5 if water jets are used for cleaning.'];
+  if(a.zone==='z2')return['IPX4 minimum','Splash-proof. Use IPX5 if water jets are used for cleaning.'];
+  return['No special rating','Outside the zones nothing special is required, but IP44 is a good idea because of steam.']}
+ if(isOut(a)){if(a.wet==='jets')return['IP66','Protected against dust and strong water jets (hosepipe, jet washer).'];if(a.wet==='rain')return['IP65','Dust-tight and protected against rain and water jets.'];return['IP44','Under cover – protected against splashes from any direction.']}
+ if(a.where==='loft')return['IP20 (IP44 better in a dusty garage or shed)','Normal indoor fittings are fine; dust or damp → choose IP44.'];
+ return['IP20','Any normal indoor fitting is fine.']}
+function cableInfo(a,kw){const out=a.where==='outAway';
+ if(a.item==='light'||a.item==='downl'){return[out?'1.5 mm² 3-core SWA (armoured) for the run across the garden':a.item==='downl'?'1.0 mm² twin & earth':'1.0 or 1.5 mm² twin & earth',a.power==='sockc'?'From a socket circuit: switched fused spur with a 3 A fuse':a.power==='newc'?'New circuit: 6 A RCBO, 30 mA':'On the existing lighting circuit (6 A breaker)']}
+ if(a.item==='socket'){return[out?'2.5 mm² 3-core SWA (armoured)':'2.5 mm² twin & earth',a.power==='newc'?'New circuit: 20 A RCBO (2.5 mm²) or 32 A RCBO (4 mm² radial)':'Spur from the ring: only ONE single or double socket per unfused spur']}
+ if(a.item==='fan')return['1.5 mm² 3-core & earth (gives the timer a permanent live)','From the lighting circuit (6 A) or a 3 A fused spur, with a 3-pole fan isolator'];
+ const amps=Math.round((kw||0)*1000/230),brk=[32,40,45,50,63].find(x=>x>=amps)||63;
+ if(a.item==='shower')return[(kw>10.5?'10 mm² or 16 mm²':'10 mm²')+' twin & earth (check the length and route – long runs or cable in insulation may need 16 mm²)',`About ${amps} A → ${brk} A RCBO 30 mA + 45 A double-pole pull-cord switch`];
+ if(a.item==='cooker')return['6 mm² twin & earth (most homes – cooker diversity applies)','32 A RCBO 30 mA + 45 A cooker switch within 2 m (not above the hob)'];
+ if(a.item==='ev')return['6 mm² 3-core SWA (size for length/volt drop)',`About ${amps} A → ${brk>=32?Math.max(32,brk):32} A Type A RCBO 30 mA (charger needs 6 mA DC detection, or use a Type B RCD)`];
+ return['','']}
+function cuResult(a){const warn=[];if(a.mainfuse==='unsure')warn.push('Find the main fuse size – and whether there is an isolator switch. If not, book the supplier (DNO) to remove the main fuse.');if(a.mainfuse==='60')warn.push('60 A main fuse – check maximum demand; consider a supply upgrade.');if(a.earthsys==='unsure')warn.push('Find the earthing system before you start (old EIC/EICR front page, or the cut-out).');if(a.kind==='add')warn.push('Adding an extra board (e.g. in a garage, outbuilding or extension) is a new circuit from the main board – size the cable for the load, and check earthing (PME may need an earth rod / TT). See "Supply to garage / outbuilding" in the Job planner.');
+ if(a.kind!=='newc')warn.push('Test every existing circuit BEFORE you start (insulation resistance and continuity). Faults (e.g. neutral–earth) will trip the new RCBOs – find and report or fix them first.');
+ return{stops:[],warn,ip:'IP2X front, IP4X top',ipWhy:'Indoors. No gap a finger can get into at the front, or a 1 mm wire on the top. In a home it must be a metal (non-combustible) consumer unit.',rcdHead:'30 mA RCBO on every circuit',rcdWhy:'Sockets, lighting, bathrooms and hidden cables all need 30 mA RCD protection – an RCBO per circuit is the usual way.',
+ cable:'Meter tails 25 mm². Main earth 16 mm² and main bonding 10 mm² – check them and upgrade if smaller.',prot:'100 A main switch, an RCBO for each circuit (same make as the board), surge protection (SPD) or a written risk assessment.',cert:'Electrical Installation Certificate (EIC) with test results for EVERY circuit',notif:'YES – notifiable. Notify through your scheme within 30 days.',tools:toolList('cu'),
+ steps:['Test every existing circuit first (insulation resistance, continuity). Write the results down.','Agree a power-off time with the client. No isolator switch? Book the supplier (DNO) to pull the main fuse.','Photograph the old board and label every cable with its circuit before disconnecting.','Safe isolation of the whole supply – prove dead at the incoming terminals.','Remove the old board. Fix the new metal consumer unit level and secure, with grommets/glands for every cable entry.','Check the main earth (16 mm²) and main bonding (10 mm²) to water and gas – upgrade if needed.','Connect the meter tails, each circuit to its own RCBO, and the SPD. Neutrals and earths in the same order as the breakers.','Tighten every terminal to the torque the manufacturer gives (torque screwdriver).','Dead tests on every circuit: continuity (R1+R2, rings), insulation resistance, polarity.','Switch on. Live tests: Ze, PFC, Zs on every circuit, RCD/RCBO trip time on every circuit.','Label every way, fit the circuit chart, RCD test notice and next-inspection label. Complete the EIC and notify.'],
+ tests:[['Ze at the origin','TN-S below 0.8 Ω · TN-C-S below 0.35 Ω · TT 21 Ω'],['Prospective fault current','Below the board\'s rated conditional current (usually 16 kA) and the RCBOs\' rating'],['Insulation resistance (each circuit)','At least 1 MΩ; investigate under 2 MΩ'],['Zs (each circuit)','Below 80% of the max Zs for each RCBO'],['RCBO trip time (each)','300 ms or less at 30 mA, and every test button works']]}}
+
+function rcdChoice(a){const nc=isNewC(a),tt=a.earthsys==='tt';
+ if(a.item==='cu')return{pick:'RCBO on every circuit (best)',why:'Each circuit has its own protection: a fault on one circuit only switches off that circuit, not half the house. Easier fault-finding.',alt:'Cheaper option: a dual-RCD board (circuits split between two 30 mA RCDs). Put upstairs lights and downstairs sockets on different RCDs so one trip never leaves a whole floor in the dark.'+(tt?' On a TT system also use a 100 mA time-delayed (S-type) RCD as the main switch.':'')};
+ if(a.item==='ev')return{pick:'RCBO, Type A, 30 mA (own circuit)',why:'The charger must have its own circuit. Most chargers have 6 mA DC detection built in, so a Type A RCBO is fine.',alt:'If the charger does NOT have 6 mA DC detection, use a Type B RCD. Check the charger manual.'};
+ if(nc)return{pick:'RCBO, Type A, 30 mA',why:'A new circuit gets its own breaker – an RCBO gives overload, short-circuit AND earth-leakage protection in one, and a fault only trips this circuit.',alt:'Must be the same make as the consumer unit and needs a spare way. No spare way or an old board? Fit a small separate enclosure with an RCBO, or quote a consumer unit change.'};
+ if(a.kind==='replace')return a.rcd==='yes'?{pick:'Nothing to add – already RCD protected',why:'The circuit already has 30 mA RCD protection.',alt:''}:{pick:'Recommend an RCBO upgrade (not required)',why:'For a like-for-like swap you don\'t have to add RCD protection, but swapping that circuit\'s breaker for an RCBO is the best upgrade.',alt:'Insulation-test the whole circuit first – old faults will trip a new RCBO.'};
+ if(a.rcd==='yes')return{pick:'Nothing to add – already RCD protected',why:'The circuit you are adding to already has 30 mA RCD protection, so the new item is covered.',alt:''};
+ if(a.power==='sockc')return{pick:'RCD fused spur (RCD FCU), or an RCBO',why:'Taking power from a socket circuit with no RCD: an RCD fused spur protects just the new item – quick and cheap (about £30).',alt:'Better: change that circuit\'s breaker to an RCBO (same make as the board) so the whole circuit is protected. Insulation-test the whole circuit first.'};
+ return{pick:'RCBO for that circuit',why:'Change the existing breaker for that circuit to an RCBO (same make as the board). It protects the new work AND the rest of the circuit.',alt:'Insulation-test the whole circuit first – existing faults will trip the RCBO. If the board can\'t take RCBOs (old fuse box), an RCD fused spur protects just the new item, or quote a consumer unit change.'}}
+function wzResult(){const a=st.wz.a,kw=num(a.kw)||0,len=num(a.len)||0,qty=num(a.qty)||1,rep=a.kind==='replace';
+ if(a.item==='cu')return cuResult(a);
+ const stops=[],warn=[];
+ if(a.kind==='add'&&BIG.includes(a.item))warn.push('A '+(a.item==='ev'?'EV charger':a.item)+' can\'t be added to an existing circuit – it always needs its own new circuit from the consumer unit. The job card below treats it as a NEW circuit.');
+ if(a.earth==='no')stops.push(rep&&['light','downl','fan'].includes(a.item)?'No earth on that circuit. Best fix: replace the cable with one that has an earth. If you can\'t, only fit a Class II fitting (double-square symbol ⧈) with no metal parts, use plastic switch plates, and record "no cpc" on the certificate (code C2 on an EICR). Ask your supervisor.':'No earth on that circuit: do NOT fit a metal (Class I) fitting or a socket there. Run a new cable that has an earth back to a point with an earth, or a new circuit. Ask your supervisor if unsure.');
+ if(a.earth==='unsure')warn.push('Check the earth BEFORE you buy anything – tap "Where do I find this?" on the earth question.');
+ if(a.rcd==='no')warn.push(rep?'No 30 mA RCD on that circuit. For a like-for-like swap you don\'t have to add one, but recommend it to the client in writing (an RCBO or RCD) – especially in bathrooms, outdoors and for sockets.':'That circuit has no 30 mA RCD. You must add one for this work: use an RCD fused spur, or change that breaker to an RCBO (same make as the board).');
+ if(a.rcd==='unsure')warn.push('Find out if the circuit has a 30 mA RCD – if not, you must add RCD protection.');
+ if(a.power==='unsure')warn.push('Find which circuit you will take power from (labels in the consumer unit) before you start.');
+ if(a.item==='socket'&&a.power==='lightc')stops.push('Never take a socket from a lighting circuit.');
+ if(rep&&BIG.includes(a.item))warn.push('Only like-for-like if the new one is the SAME power or less than the old one. More powerful = check the cable and breaker can take about '+Math.round(kw*1000/230)+' A, otherwise it needs a new circuit.');
+ if(BIG.includes(a.item)){if(a.mainfuse==='60')warn.push('60 A main fuse is small. Add up the maximum demand – the supply may need upgrading by the supplier (DNO), or a load-management device.');if(a.mainfuse==='unsure')warn.push('Find the main fuse size before you quote – big loads may need a supply upgrade.')}
+ if(a.where==='bath'&&a.zone==='z0')stops.push('Zone 0: only equipment made for use in the bath/shower (usually 12 V SELV). Ask your supervisor.');
+ if(a.item==='ev'&&a.earthsys==='tncs')warn.push('PME (TN-C-S): use a charger with built-in open-PEN protection, or install an earth rod (TT) for the charger – BS 7671 section 722.');
+ if(a.where==='outAway'&&a.earthsys==='tncs')warn.push('PME to a garden/outbuilding: you may need to make it TT there (earth rod) – ask your supervisor.');
+ const[ip,ipWhy]=ipNeed(a);let[cable,prot]=cableInfo(a,kw);
+ if(rep){cable='Use the existing cable – check it is in good condition (no cracked or brittle insulation, no heat damage) and big enough for the new item.';prot=BIG.includes(a.item)?'Existing breaker/fuse stays – check it suits the new item ('+Math.round(kw*1000/230)+' A).':'Existing breaker/fuse stays – check it suits the new item.'}
+ const newCirc=isNewC(a),inZone=a.where==='bath'&&['z0','z1','z2'].includes(a.zone);
+ const cert=newCirc?'Electrical Installation Certificate (EIC)':rep?'No certificate is legally required for a like-for-like swap, but test it and give the client a Minor Works certificate (good practice).':'Minor Works certificate';
+ const notif=rep?'No – a like-for-like replacement is not notifiable (even in a bathroom), as long as no new cable is run.':newCirc||inZone?'YES – notify Building Control through your competent person scheme within 30 days'+(a.item==='ev'?'. Also tell the DNO (connect and notify).':'.'):'No – not notifiable.';
+ const rcdHead=rep?'30 mA RCD recommended':'30 mA RCD needed';
+ const rcdWhy=rep?'For a like-for-like swap you don\'t have to upgrade the circuit, but 30 mA RCD protection is strongly recommended – tell the client in writing if there isn\'t any.':a.item==='socket'?'Sockets up to 32 A need 30 mA RCD protection.':isOut(a)?'Equipment outdoors needs 30 mA RCD protection.':a.where==='bath'?'Every circuit in a bathroom needs 30 mA RCD protection.':a.item==='ev'?'EV chargers need 30 mA RCD protection (Type A + 6 mA DC detection).':'Lighting circuits in homes and cables hidden in walls need 30 mA RCD protection.';
+ const tl=[...TK.safe];tl.push(...TK.drill);
+ if(isOut(a)||a.wall==='brick')tl.push(...TK.sds);if(a.height==='step')tl.push(...TK.step);if(a.height==='high')tl.push('Scaffold tower or extension ladder (secured)');
+ if(a.where==='outAway')tl.push(...TK.swa,...TK.dig);if(a.item==='ev')tl.push(...TK.swa);
+ if(a.item==='socket'&&a.wall==='brick')tl.push(...TK.chase);if(a.item==='socket'&&a.wall==='board')tl.push('Dry-lining box cutter / padsaw');
+ if(['light','downl','fan'].includes(a.item)&&!isOut(a))tl.push(...TK.loft);if(a.item==='downl')tl.push('Downlight hole saw (size on the fitting box)');if(a.item==='fan')tl.push('Core drill 107–110 mm (for 100 mm duct)');
+ if(a.earthsys==='tt'||(a.item==='ev'&&a.earthsys==='tncs'))tl.push('Earth rod driver / lump hammer');
+ tl.push(...TK.general);
+ const fix=a.wall==='board'?'plasterboard fixings (spring toggles or plasterboard plugs)':a.wall==='wood'?'wood screws':'masonry plugs and screws (6 mm bit)';
+ 
+ const tests=[['R1+R2 (continuity of earth)','A low, steady reading. You use it to check Zs.'],['Insulation resistance at 500 V','At least 1 MΩ. Investigate anything below 2 MΩ. Healthy new cable usually reads over 200 MΩ.'],['Polarity','Switches and fuses on the brown (line) only.'],['Zs (earth loop)','Below 80% of the max Zs for the breaker (the circuit schedule in the Checklist shows the max).'],['RCD trip time at 30 mA','Trips in 300 ms or less, and the test button works.']];
+ if(rep){const st2=['Buy the new item – check its IP rating and power match the job card.','Tell the occupier the power will go off.','Safe isolation: switch off the circuit, lock it off, prove dead (prove your tester before and after).','Take a photo of the old connections before you disconnect anything.','Remove the old item. Check the cable: insulation not cracked or brittle, no scorching, earth (cpc) present.',`Fix the new item with ${fix}${a.where==='bath'?' – check the zone and IP rating again':''}.`,'Connect: brown/red = line, blue/black = neutral, green/yellow = earth. Sleeve bare earths. Tighten all terminals.'+(BIG.includes(a.item)?' Check the isolator / pull-cord is still there and working.':''),isOut(a)?'Make sure all seals, grommets and covers are in place so water can\'t get in.':'Refit covers and make good.','Dead tests: R1+R2, insulation resistance, polarity.','Switch on. Live tests: Zs, and RCD trip time if there is an RCD. Check it works.','Give the client a Minor Works certificate (Checklist tab → Minor works) and show them how it works.'];
+  return{stops,warn,ip,ipWhy,cable,prot,cert,notif,rcdHead,rcdWhy,tools:[...new Set(tl)],steps:st2,tests}}
+ const steps=['Buy the materials – tap "Price it" below for the list and price.','Tell the occupier the power will go off.','Safe isolation: switch off the circuit, lock it off, prove dead (prove your tester before and after).',
+  'Mark the position and plan the cable route in safe zones (straight up/down or across from accessories).',
+  `Fix the box or fitting base with ${fix}.`];
+ if(isOut(a))steps.push('Drill through the outside wall slightly downwards to the outside (so water can\'t run in), fit a sleeve and grommet.');
+ if(a.where==='outAway')steps.push('Dig the trench about 600 mm deep (450 mm under paths), lay the SWA (in ducting if possible), back-fill and put warning tape about 150 mm above the cable.','Fit SWA glands at both ends – the armour must be connected to earth.');
+ steps.push(`Run the ${cable.split(' (')[0]} and clip it every 30–40 cm (metal clips where it must not fall down in a fire). Leave about 150 mm spare at each end.`);
+ if(a.power==='sockc'&&a.item!=='socket')steps.push('Fit the switched fused spur with a 3 A fuse, fed from the socket circuit.');
+ if(a.item==='socket'&&a.power!=='newc')steps.push('Connect the spur to an existing socket on the ring (or a junction box on the ring) – one new socket per spur only.');
+ if(a.power==='newc'||newCirc)steps.push('At the consumer unit: fit the new RCBO (same make as the board) – leave connecting it until the dead tests are done.');
+ if(a.item==='shower')steps.push('Fit the 45 A pull-cord switch outside the zones and connect it between the RCBO and the shower.');
+ if(a.item==='fan')steps.push('Fit the 3-pole fan isolator outside the zones; wire switched live, permanent live, neutral and earth.');
+ steps.push('Connect: brown = line (L), blue = neutral (N), green/yellow = earth (E). Sleeve every bare earth green/yellow. Tighten all terminals.');
+ if(isOut(a))steps.push('Seal round the cable where it goes through the wall with silicone. Make sure all seals and covers on the fitting are in place.');
+ steps.push('Dead tests (power still off): R1+R2, insulation resistance, polarity – see the readings below.','Switch on. Live tests: Zs and RCD trip time. Check it works.','Fill in the certificate: Checklist tab → '+(newCirc?'New work (EIC)':'Minor works')+'. Label the circuit. Show the client how it works.');
+  return{stops,warn,ip,ipWhy,cable,prot,cert,notif,rcdHead,rcdWhy,tools:[...new Set(tl)],steps,tests}}
+function wzJob(){const a=st.wz.a;if(a.item==='cu')return a.kind==='add'?'outb':'cu';if(a.item==='light')return a.where==='outHouse'?'extlight':a.where==='outAway'?'gardenlight':'light';if(a.item==='socket')return isOut(a)?'outsock':a.power==='newc'?'radial':'socket';return a.item}
+const fmtLines=t=>esc(t).split('\n').join('<br>');
+function wzHTML(){const vis=wqVisible(),w=st.wz;if(w.step>=vis.length)return wzResHTML();
+ const q=vis[w.step],a=w.a,val=a[q.id];
+ const prog=`<div class="wzp"><div class="bar"><i style="width:${(w.step)/vis.length*100}%"></i></div><span>Question ${w.step+1} of ${vis.length}</span></div>`;
+ let body;
+ if(q.type==='num'){const v=val??(q.def?q.def(a):'');body=`<div class="num big"><input id="wzNum" inputmode="decimal" value="${esc(v)}" aria-label="${esc(q.q)}"><em>${esc(q.unit)}</em></div><button class="btn pri wide big" type="button" id="wzNext">Next</button>`}
+ else body=`<div class="opts">${optsOf(q).map(o=>`<button type="button" class="opt ${val===o.v?'on':''}" data-wo="${o.v}"><b>${esc(o.l)}</b>${o.s?`<small>${esc(o.s)}</small>`:''}</button>`).join('')}</div>`;
+ const x=WX[q.id]||{},chips=x.chips?x.chips(a):[];
+ if(q.type==='num'&&chips.length)body=body.replace('<button class="btn pri wide big"',`<p class="help" style="margin:10px 0 6px">Typical values – tap one:</p><div class="chips">${chips.map(c=>`<button type="button" class="chip" data-chip="${c}">${c}${q.unit?' '+esc(q.unit):''}</button>`).join('')}</div><button class="btn pri wide big"`);
+ return`${prog}<section class="pcard wzq"><h2>${esc(q.q)}</h2>${x.why?`<p class="why"><b>Why we ask:</b> ${esc(x.why)}</p>`:''}${(()=>{const mo=typeof x.more==='function'?x.more(a):x.more,wt=x.replace?mo:[q.where,mo].filter(Boolean).join('\n');return wt?`<details class="where" open><summary>Where do I find this?</summary><p>${fmtLines(wt)}</p></details>`:''})()}${body}${x.cant?`<details class="where cant"><summary>I can't find it / not sure</summary><p>${fmtLines(x.cant)}</p></details>`:''}</section>
+ <div class="wznav">${w.step>0?'<button class="btn" type="button" id="wzBack">← Back</button>':'<span></span>'}<button class="btn" type="button" id="wzReset">Start again</button></div>`}
+function wzResHTML(){const r=wzResult(),a=st.wz.a,item=((ITEMS.find(o=>o.v===a.item)||{}).l||'Job')+(a.kind==='replace'?' (replacement)':isNewC(a)?' (new circuit)':' (addition)');
+ return`<section class="pcard"><h2>Your job card: ${esc(item)}</h2><p class="help">Based on your answers. If anything changes on site, go back and change the answer.</p>
+ ${r.stops.map(s=>`<div class="alert bad"><b>STOP</b> ${esc(s)}</div>`).join('')}${r.warn.map(s=>`<div class="alert warn"><b>CHECK</b> ${esc(s)}</div>`).join('')}</section>
+ <section class="pcard"><h2>Waterproof rating (IP)</h2><div class="ipbig">${esc(r.ip)}</div><p>${esc(r.ipWhy)}</p>
+  <details class="where"><summary>What does IP mean and where do I find it?</summary><p>IP = Ingress Protection. It is printed on the box and on the fitting\'s label, e.g. "IP65".<br>• 1st number = protection from fingers and dust: 2 = fingers can\'t get in, 4 = wires can\'t get in, 5 = dust-protected, 6 = dust-tight.<br>• 2nd number = protection from water: 0 = none, 4 = splashes, 5 = water jets, 6 = strong jets, 7 = put under water.<br>• An X (e.g. IPX4) means the dust number wasn\'t tested.<br>Bigger numbers are fine – IP65 can be used where IP44 is needed.</p></details></section>
+ <section class="pcard"><h2>RCD protection</h2><div class="ipbig">${esc(r.rcdHead||'30 mA RCD needed')}</div><p>${esc(r.rcdWhy)}</p>
+  ${(()=>{const c=rcdChoice(a);return`<div class="facts"><div><b>Use</b><span class="pick">${esc(c.pick)}</span><br>${esc(c.why)}</div>${c.alt?`<div><b>Or / watch out</b>${esc(c.alt)}</div>`:''}</div>`})()}
+  <details class="where"><summary>RCD or RCBO – what's the difference?</summary><p>${RCD_EXPLAIN}</p></details></section>
+ <section class="pcard"><h2>Cable &amp; protection</h2><div class="facts"><div><b>Cable</b>${esc(r.cable)}</div><div><b>Protection</b>${esc(r.prot)}</div><div><b>Certificate</b>${esc(r.cert)}</div><div><b>Notifiable (Part P)?</b>${esc(r.notif)}</div></div></section>
+ <section class="pcard"><h2>Tools to take</h2><div class="tools">${r.tools.map(x=>`<label class="tk"><input type="checkbox"><span>${esc(x)}</span></label>`).join('')}</div></section>
+ <section class="pcard"><h2>How to do it, step by step</h2><ol class="steps">${r.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></section>
+ <section class="pcard"><h2>Tests and the readings you should get</h2><div class="facts">${r.tests.map(t=>`<div><b>${esc(t[0])}</b>${esc(t[1])}</div>`).join('')}</div></section>
+ <button class="btn pri wide big" type="button" id="wzPrice">Price it – materials &amp; total</button>
+ <button class="btn wide big" type="button" id="wzCheck">Open the checklist for this job</button>
+ <div class="wznav"><button class="btn" type="button" id="wzBack">← Change an answer</button><button class="btn" type="button" id="wzReset">Start again</button></div>`}
+function renderWz(){$('wzView').innerHTML=wzHTML()}
+function wzGo(n){st.wz.step=Math.max(0,n);save();renderWz();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!$('wzView')||!$('wzView').contains(b))return;
+ if(b.dataset.wo){const q=wqVisible()[st.wz.step];st.wz.a[q.id]=b.dataset.wo;
+  for(let pass=0;pass<3;pass++)for(const k of Object.keys(st.wz.a)){const qq=WQ.find(x=>x.id===k);if(!qq)continue;if((qq.show&&!qq.show(st.wz.a))||(qq.opts&&!optsOf(qq).some(o=>o.v===st.wz.a[k])))delete st.wz.a[k]}
+  if(isNewC(st.wz.a))st.wz.a.power='newc';else if(st.wz.a.kind==='replace')st.wz.a.power='same';
+  wzGo(st.wz.step+1);return}
+ if(b.dataset.chip){$('wzNum').value=b.dataset.chip;b.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));return}
+ if(b.id==='wzNext'){const q=wqVisible()[st.wz.step],v=num($('wzNum').value);if(v==null||v<=0){$('wzNum').focus();toast('Type a number first');return}st.wz.a[q.id]=String(v);wzGo(st.wz.step+1);return}
+ if(b.id==='wzBack'){wzGo(Math.min(st.wz.step,wqVisible().length)-1);return}
+ if(b.id==='wzReset'){st.wz={step:0,a:{}};save();renderWz();window.scrollTo(0,0);return}
+ if(b.id==='wzPrice'){const a=st.wz.a,id=wzJob(),j=JOBS.find(x=>x.id===id);if(!j){setTab('plan');return}
+  st.pl.job=id;st.pl.ai=null;st.pl.L=a.item==='cu'?j.dL:a.kind==='replace'?0:Math.ceil((num(a.len)||j.dL)*1.1);st.pl.P=a.item==='cu'?(num(a.circ)||j.dP):a.item==='shower'?(num(a.kw)||j.dP):(num(a.qty)||j.dP);loadTemplate();save();setTab('plan');return}
+ if(b.id==='wzCheck'){const a=st.wz.a;st.mode=(isNewC(a)||a.item==='cu')?'E':'M';save();render();setTab('check');return}});
+if(navigator.share)$('share').hidden=false;
+document.addEventListener('click',e=>{if(e.target.id==='share'){navigator.share({title:'Inspection & test report',text:report()}).catch(()=>{})}});
+setTab(st.tab);
+}
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body>
+</html>
