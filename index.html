@@ -52,13 +52,19 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .prog{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--mute)}
 .bar{flex:1;height:8px;border-radius:8px;background:var(--card);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--grn);transition:width .3s}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .tabs button{min-height:44px;border:0;background:transparent;font-weight:600;font-size:14px;padding:0 4px;line-height:1.15}
 .tabs button.on{background:var(--ink);color:var(--bg)}
 body:not(.t-check) #checkHead,body:not(.t-check) #checkView,body:not(.t-check) #newJob,body:not(.t-check) #copy,body:not(.t-check) #share{display:none}
 body:not(.t-plan) #planView{display:none}
 body:not(.t-wz) #wzView{display:none}
 body:not(.t-codes) #codesView{display:none}
+body:not(.t-calc) #calcView{display:none}
+.cchips{display:flex;flex-wrap:wrap;gap:8px}.cchip{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px}.cchip.on{background:#1b2230;color:#fff;border-color:#1b2230}
+.cl{display:block;margin:10px 0}.cl>span:first-child{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}.cin{display:flex;align-items:center;gap:8px}.cin b{min-width:28px;color:var(--mute)}
+.c2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.c3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 8px}
+.cres{margin-top:14px;padding:14px;border-radius:12px;background:color-mix(in srgb,#f5c400 12%,transparent);line-height:1.5}.cres .big{font-size:28px;font-weight:800}.cres p{margin:6px 0}
+.cv{margin:6px 0;font-weight:600}.cv.g{color:#1f7a3a}.cv.r{color:#c0392b}.res div{padding:6px 0}.res span{display:block;color:var(--mute);font-size:13px}.res b{font-size:20px}
 .kitsvg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto;color:var(--ink);font-family:inherit}
 .kitpic{background:var(--card);border-radius:12px;padding:10px;margin:10px 0}
 .cbadge{display:inline-grid;place-items:center;min-width:46px;height:34px;border-radius:8px;color:#fff;font-weight:800;font-size:18px;padding:0 8px}
@@ -91,7 +97,7 @@ body:not(.t-codes) #codesView{display:none}
 </header>
 <div class="top2">
   <div class="hd">
-    <div class="tabs" id="tabs" role="tablist"><button type="button" role="tab" data-tab="check">Checklist</button><button type="button" role="tab" data-tab="wz">Step by step</button><button type="button" role="tab" data-tab="plan">Job planner</button><button type="button" role="tab" data-tab="codes">Codes &amp; kit</button></div>
+    <div class="tabs" id="tabs" role="tablist"><button type="button" role="tab" data-tab="check">Checklist</button><button type="button" role="tab" data-tab="wz">Step by step</button><button type="button" role="tab" data-tab="plan">Job planner</button><button type="button" role="tab" data-tab="codes">Codes &amp; kit</button><button type="button" role="tab" data-tab="calc">Calcs</button></div>
     <div id="checkHead">
     <div class="modes" id="modes">
       <button type="button" data-m="E">New work<br><small>EIC</small></button>
@@ -144,6 +150,7 @@ body.nohelp .help,body.nohelp .intro,body.nohelp .guide{display:none}
 </style>
 <main>
   <div id="codesView"></div>
+  <div id="calcView"></div>
   <div class="lbox" id="lbox" hidden role="dialog" aria-modal="true"><img id="lbimg" alt=""><p id="lbcap"></p><button type="button" id="lbclose">Close</button></div>
   <div id="checkView">
   <div id="guide"></div>
@@ -1033,7 +1040,73 @@ function quoteText(){const p=st.pl,{j,r}=jobCalc(),ai=p.ai,t=totals();const L=['
  L.push('','Materials (inc. markup): '+money(t.matM),'Labour: '+(num(p.hrs)||0)+' h @ '+money(num(p.rate)||0)+' = '+money(t.lab));if(t.oth)L.push('Other: '+money(t.oth));if(p.vat)L.push('VAT 20%: '+money(t.vat));
  L.push('TOTAL: '+money(t.tot),'','Includes testing and '+(ai?ai.certificate:r.cert)+'.',(ai?ai.notifiable:r.notif));if(p.notes)L.push('',p.notes);return L.join('\n')}
 function renderPlan(){$('planView').innerHTML=planHTML();setupAI()}
-function setTab(t){st.tab=t;save();['check','plan','wz','codes'].forEach(x=>document.body.classList.toggle('t-'+x,t===x));document.querySelectorAll('#tabs button').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});if(t==='plan')renderPlan();if(t==='wz')renderWz();if(t==='codes')renderCodes();window.scrollTo(0,0)}
+
+/* ================= CALCULATORS ================= */
+const CC={
+ mva:{'1.0':44,'1.5':29,'2.5':18,'4':11,'6':7.3,'10':4.4,'16':2.8},
+ rm:{'1.0/1.0':36.20,'1.5/1.0':30.20,'2.5/1.5':19.51,'4/1.5':16.71,'6/2.5':10.49,'10/4':6.44,'16/6':4.23},
+ iz:{C:{'1.0':16,'1.5':20,'2.5':27,'4':37,'6':47,'10':64,'16':85},A:{'1.0':11.5,'1.5':14.5,'2.5':20,'4':26,'6':32,'10':44,'16':57},'100':{'1.0':13,'1.5':16,'2.5':21,'4':27,'6':34,'10':45,'16':57},'103':{'1.0':8,'1.5':10,'2.5':13.5,'4':17.5,'6':23.5,'10':32,'16':42.5}},
+ meth:{C:'C – clipped direct to a wall or surface',A:'A – in conduit in an insulated wall','100':'100 – above a plasterboard ceiling, insulation ≤ 100 mm','103':'103 – in a stud wall with insulation, not touching the inner wall'},
+ dev:[6,10,16,20,25,32,40,50,63],
+ zs:{B:{6:7.28,10:4.37,16:2.73,20:2.19,25:1.75,32:1.37,40:1.09,50:0.87,63:0.69},C:{6:3.64,10:2.19,16:1.37,20:1.09,25:0.87,32:0.68,40:0.55,50:0.44,63:0.35},D:{6:1.82,10:1.09,16:0.68,20:0.55,25:0.44,32:0.34,40:0.27,50:0.22,63:0.17}},
+ csa:[1,1.5,2.5,4,6,10,16,25],
+ sz:['1.0','1.5','2.5','4','6','10','16']
+};
+const cn=v=>{v=parseFloat(String(v??'').replace(',','.'));return isFinite(v)?v:null};
+const r2=(x,d=2)=>Math.round(x*10**d)/10**d;
+const cv=id=>cn(($(id)||{}).value);
+let calcSel=st.calc||'size';
+const CALCS=[['size','Cable size'],['vd','Volt drop'],['zs','Zs / R1+R2'],['adia','Adiabatic'],['ib','Load current'],['ohm','Ohm\'s law'],['ring','Ring & IR']];
+function opt(o,sel){return (Array.isArray(o)?o:Object.entries(o)).map(([k,v])=>`<option value="${k}" ${String(sel)===String(k)?'selected':''}>${esc(v)}</option>`).join('')}
+function renderCalc(){const v=$('calcView');if(!v)return;const S=st.cin=st.cin||{};const g=(k,d)=>S[k]??d;
+ const f=(id,label,val,unit,extra='')=>`<label class="cl"><span>${label}</span><span class="cin"><input class="inp" id="${id}" inputmode="decimal" value="${esc(val??'')}" ${extra}>${unit?`<b>${unit}</b>`:''}</span></label>`;
+ const sel=(id,label,o,val)=>`<label class="cl"><span>${label}</span><select class="inp" id="${id}">${opt(o,val)}</select></label>`;
+ const csaO=CC.sz.map(k=>[k,k+' mm² twin & earth']);
+ let body='';
+ if(calcSel==='size')body=`<p class="help">Picks the protective device and the smallest twin &amp; earth cable for the load, then checks volt drop. Ca, Cg and Ci are the correction factors (1 if none).</p>
+  ${f('k_ib','Design current Ib',g('k_ib',20),'A')}${sel('k_m','Installation method',CC.meth,g('k_m','C'))}${f('k_l','Length',g('k_l',20),'m')}
+  <div class="c3">${f('k_ca','Ca (temp)',g('k_ca',1),'')}${f('k_cg','Cg (grouping)',g('k_cg',1),'')}${f('k_ci','Ci (insulation)',g('k_ci',1),'')}</div>
+  ${sel('k_use','Circuit type',{p:'Power / other (5% = 11.5 V)',l:'Lighting (3% = 6.9 V)'},g('k_use','p'))}`;
+ if(calcSel==='vd')body=`<p class="help">VD = mV/A/m × Ib × length ÷ 1000 (Appendix 4, twin &amp; earth 70 °C).</p>${sel('v_c','Cable',csaO,g('v_c','2.5'))}${f('v_ib','Design current Ib',g('v_ib',20),'A')}${f('v_l','Length',g('v_l',25),'m')}${sel('v_use','Circuit type',{p:'Power / other (5% = 11.5 V)',l:'Lighting (3% = 6.9 V)'},g('v_use','p'))}`;
+ if(calcSel==='zs')body=`<p class="help">R1+R2 from cable and length (mΩ/m at 20 °C), corrected × 1.20 to working temperature, then Zs = Ze + (R1+R2). Compared with Table 41.3 (0.4 s, Cmin 0.95).</p>
+  ${sel('z_c','Cable (line/CPC)',Object.fromEntries(Object.keys(CC.rm).map(k=>[k,k+' mm² – '+CC.rm[k]+' mΩ/m'])),g('z_c','2.5/1.5'))}${f('z_l','Length',g('z_l',20),'m')}${f('z_ze','Ze (measured or DNO value)',g('z_ze',0.35),'Ω')}
+  <div class="c2">${sel('z_t','MCB/RCBO type',{B:'Type B',C:'Type C',D:'Type D'},g('z_t','B'))}${sel('z_in','Rating',Object.fromEntries(CC.dev.map(x=>[x,x+' A'])),g('z_in',32))}</div>${f('z_m','Measured Zs (optional, for the 80% check)',g('z_m',''),'Ω')}`;
+ if(calcSel==='adia')body=`<p class="help">Minimum protective conductor size: S = √(I²t) ÷ k (Reg 543.1.3). I = U0 ÷ Zs.</p>${f('a_zs','Zs',g('a_zs',0.8),'Ω')}${f('a_u','U0',g('a_u',230),'V')}${f('a_t','Disconnection time t (from the device curve, Appendix 3)',g('a_t',0.1),'s')}
+  ${sel('a_k','k factor (Table 54.3)',{115:'115 – copper, 70 °C thermoplastic (PVC)',143:'143 – copper, 90 °C thermosetting (XLPE)',76:'76 – aluminium, 70 °C thermoplastic',94:'94 – aluminium, 90 °C thermosetting'},g('a_k',115))}`;
+ if(calcSel==='ib')body=`<p class="help">Ib = P ÷ (V × pf) single phase · Ib = P ÷ (√3 × V × pf) three phase.</p>${f('i_p','Power',g('i_p',9.5),'kW')}${sel('i_ph','Supply',{1:'Single phase 230 V',3:'Three phase 400 V'},g('i_ph',1))}${f('i_pf','Power factor (1 for heaters/showers)',g('i_pf',1),'')}`;
+ if(calcSel==='ohm')body=`<p class="help">Fill in any two – the others are worked out. V = I × R · P = V × I.</p><div class="c2">${f('o_v','Voltage V',g('o_v',230),'V')}${f('o_i','Current I',g('o_i',''),'A')}${f('o_r','Resistance R',g('o_r',''),'Ω')}${f('o_p','Power P',g('o_p',3000),'W')}</div>`;
+ if(calcSel==='ring')body=`<p class="help">Ring final circuit: R1+R2 at each socket ≈ (r1 + r2) ÷ 4. Insulation resistances in parallel: 1/Rt = 1/R1 + 1/R2 + …</p>
+  <div class="c3">${f('g_r1','r1 (line end-to-end)',g('g_r1',0.52),'Ω')}${f('g_rn','rn (neutral)',g('g_rn',0.52),'Ω')}${f('g_r2','r2 (CPC)',g('g_r2',0.86),'Ω')}</div>${f('g_ir','Insulation readings (comma separated)',g('g_ir','200, 500, 999'),'MΩ')}`;
+ v.innerHTML=`<section class="pcard"><h2 style="margin-top:0">Calculators</h2><div class="cchips">${CALCS.map(([k,l])=>`<button type="button" class="cchip ${calcSel===k?'on':''}" data-calc="${k}">${esc(l)}</button>`).join('')}</div></section>
+ <section class="pcard">${body}<div id="cres" class="cres" aria-live="polite"></div></section>
+ <p class="help">A study and site aid – always check the figures in BS 7671 (Appendix 3 and 4, Tables 41.3 and 54.3) and the manufacturer's data. Values for twin &amp; earth cable at 70 °C.</p>`;
+ calcRun()}
+const ok=(b,t)=>`<div class="cv ${b?'g':'r'}">${b?'✅':'❌'} ${t}</div>`;
+function calcRun(){const o=$('cres');if(!o)return;let h='';
+ if(calcSel==='size'){const ib=cv('k_ib'),m=$('k_m').value,L=cv('k_l')||0,c=(cv('k_ca')||1)*(cv('k_cg')||1)*(cv('k_ci')||1),lim=$('k_use').value==='l'?6.9:11.5;
+  if(ib){const In=CC.dev.find(x=>x>=ib);if(!In)h='<div class="cv r">Over 63 A – needs a bigger cable/SWA design.</div>';else{const It=In/c;const T=CC.iz[m];const k=CC.sz.find(s=>T[s]>=It);
+   if(!k)h=`<p>Device <b>${In} A</b>. Needs It ≥ ${r2(It,1)} A – bigger than 16 mm² twin &amp; earth in this method. Change the method or use a bigger cable.</p>`;
+   else{let pick=k,vd=CC.mva[pick]*ib*L/1000;const keys=CC.sz;let i=keys.indexOf(pick);while(vd>lim&&i<keys.length-1){i++;pick=keys[i];vd=CC.mva[pick]*ib*L/1000}
+    h=`<div class="big">${pick} mm²</div><p>Device: <b>${In} A</b> (In ≥ Ib) · Needed It ≥ In ÷ (Ca×Cg×Ci) = ${In} ÷ ${r2(c,3)} = <b>${r2(It,1)} A</b> · ${k} mm² carries ${T[k]} A in method ${m}.</p>
+    ${ok(vd<=lim,`Volt drop ${r2(vd)} V (${r2(vd/230*100,1)}%) – limit ${lim} V`)}${pick!==k?`<p class="help">Went up from ${k} mm² to ${pick} mm² because of volt drop over ${L} m.</p>`:''}<p class="help">Then check Zs and the adiabatic equation for the CPC.</p>`}}}}
+ if(calcSel==='vd'){const c=$('v_c').value,ib=cv('v_ib'),L=cv('v_l'),lim=$('v_use').value==='l'?6.9:11.5;if(ib&&L){const vd=CC.mva[c]*ib*L/1000;h=`<div class="big">${r2(vd)} V</div><p>${CC.mva[c]} × ${ib} × ${L} ÷ 1000 = ${r2(vd)} V = ${r2(vd/230*100,1)}% of 230 V</p>${ok(vd<=lim,`Limit ${lim} V`)}<p class="help">Max length at this current: ${r2(lim*1000/(CC.mva[c]*ib),0)} m.</p>`}}
+ if(calcSel==='zs'){const c=$('z_c').value,L=cv('z_l'),ze=cv('z_ze'),t=$('z_t').value,In=+$('z_in').value,m=cv('z_m');if(L!=null&&ze!=null){const r=CC.rm[c]*L/1000,rh=r*1.2,zs=ze+rh,mx=CC.zs[t][In];
+  h=`<p>R1+R2 = ${CC.rm[c]} × ${L} ÷ 1000 = <b>${r2(r,3)} Ω</b> (at 20 °C) → × 1.20 = <b>${r2(rh,3)} Ω</b> hot</p><div class="big">Zs ≈ ${r2(zs)} Ω</div>${ok(zs<=mx,`Max Zs for ${t}${In}: ${mx} Ω (Table 41.3)`)}
+  ${m!=null?ok(m<=mx*0.8,`Measured ${m} Ω vs 80% rule limit ${r2(mx*0.8)} Ω`):`<p class="help">80% rule for testing (cold): measured Zs should be ≤ ${r2(mx*0.8)} Ω.</p>`}<p class="help">Max length for this device: ${r2(Math.max(0,(mx-ze)/(CC.rm[c]*1.2/1000)),0)} m.</p>`}}
+ if(calcSel==='adia'){const zs=cv('a_zs'),u=cv('a_u'),t=cv('a_t'),k=+$('a_k').value;if(zs&&u&&t){const I=u/zs,S=Math.sqrt(I*I*t)/k,nx=CC.csa.find(x=>x>=S);h=`<p>I = ${u} ÷ ${zs} = <b>${r2(I,0)} A</b></p><div class="big">S ≥ ${r2(S)} mm²</div><p>√(${r2(I,0)}² × ${t}) ÷ ${k} = ${r2(S,3)} mm² → smallest standard size: <b>${nx||'over 25'} mm²</b></p>`}}
+ if(calcSel==='ib'){const P=cv('i_p'),ph=+$('i_ph').value,pf=cv('i_pf')||1;if(P){const I=ph===3?P*1000/(Math.sqrt(3)*400*pf):P*1000/(230*pf);const In=CC.dev.find(x=>x>=I);h=`<div class="big">Ib = ${r2(I,1)} A</div><p>${ph===3?`${P*1000} ÷ (1.732 × 400 × ${pf})`:`${P*1000} ÷ (230 × ${pf})`} = ${r2(I,1)} A</p><p>Next standard device: <b>${In?In+' A':'over 63 A'}</b>. Now use <b>Cable size</b> with Ib = ${r2(I,1)} A.</p>`}}
+ if(calcSel==='ohm'){let V=cv('o_v'),I=cv('o_i'),R=cv('o_r'),P=cv('o_p');const n=[V,I,R,P].filter(x=>x!=null&&x!==0).length;
+  if(n>=2){if(V&&I){R=V/I;P=V*I}else if(V&&R){I=V/R;P=V*I}else if(V&&P){I=P/V;R=V/I}else if(I&&R){V=I*R;P=V*I}else if(I&&P){V=P/I;R=V/I}else if(R&&P){I=Math.sqrt(P/R);V=I*R}
+   h=`<div class="c2 res"><div><span>V</span><b>${r2(V)} V</b></div><div><span>I</span><b>${r2(I)} A</b></div><div><span>R</span><b>${r2(R,3)} Ω</b></div><div><span>P</span><b>${r2(P,0)} W</b></div></div>`}else h='<p class="help">Fill in any two boxes.</p>'}
+ if(calcSel==='ring'){const r1=cv('g_r1'),rn=cv('g_rn'),r2v=cv('g_r2');const irs=String(($('g_ir')||{}).value||'').split(/[,; ]+/).map(cn).filter(x=>x>0);
+  if(r1&&r2v){h+=`<div class="big">R1+R2 ≈ ${r2((r1+r2v)/4,3)} Ω</div><p>(${r1} + ${r2v}) ÷ 4. Also expect r1+rn ÷ 4 = ${rn?r2((r1+rn)/4,3):'–'} Ω between L–N at each socket.</p>${rn!=null?ok(Math.abs(r1-rn)<=0.05,`r1 and rn within 0.05 Ω (difference ${r2(Math.abs(r1-rn),3)} Ω)`):''}<p class="help">For 2.5/1.5 cable r2 should be about 1.67 × r1 = ${r2(r1*1.67,2)} Ω.</p>`}
+  if(irs.length){const rt=1/irs.reduce((a,x)=>a+1/x,0);h+=`<p style="margin-top:10px">Combined insulation resistance: <b>${r2(rt,1)} MΩ</b></p>${ok(rt>=1,'Minimum 1.0 MΩ for 230 V circuits (Table 64)')}`}}
+ o.innerHTML=h||'<p class="help">Fill in the boxes to see the answer.</p>'}
+document.addEventListener('input',e=>{if(!e.target.closest||!e.target.closest('#calcView'))return;st.cin=st.cin||{};st.cin[e.target.id]=e.target.value;save();calcRun()});
+document.addEventListener('change',e=>{if(!e.target.closest||!e.target.closest('#calcView'))return;st.cin=st.cin||{};st.cin[e.target.id]=e.target.value;save();calcRun()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-calc]');if(!b)return;calcSel=st.calc=b.dataset.calc;save();renderCalc()});
+
+function setTab(t){st.tab=t;save();['check','plan','wz','codes','calc'].forEach(x=>document.body.classList.toggle('t-'+x,t===x));document.querySelectorAll('#tabs button').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});if(t==='plan')renderPlan();if(t==='wz')renderWz();if(t==='codes')renderCodes();if(t==='calc')renderCalc();window.scrollTo(0,0)}
 const ART_URL='https://claude.ai/artifact/W5nq1VVAH1pMekwU1iSuzz';
 const getKey=()=>{try{return localStorage.getItem('yil-ai-key')||''}catch(e){return ''}};
 function keyBoxHTML(){const k=getKey();return k?`<p class="help">✅ AI photo analysis is on (your own Claude API key, saved only on this phone – key ending …${esc(k.slice(-4))}). Each photo costs about 1–3p.</p><button class="btn" type="button" id="aiKeyDel">Remove key</button>`:
