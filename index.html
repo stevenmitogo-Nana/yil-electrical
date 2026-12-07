@@ -64,6 +64,8 @@ body:not(.t-calc) #calcView{display:none}
 .cl{display:block;margin:10px 0}.cl>span:first-child{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}.cin{display:flex;align-items:center;gap:8px}.cin b{min-width:28px;color:var(--mute)}
 .c2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.c3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 8px}
 .cres{margin-top:14px;padding:14px;border-radius:12px;background:color-mix(in srgb,#f5c400 12%,transparent);line-height:1.5}.cres .big{font-size:28px;font-weight:800}.cres p{margin:6px 0}
+.dzhead{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:12px;margin-bottom:10px;color:#fff}.dzhead.ok{background:#1f7a3a}.dzhead.bad{background:#c0392b}.dzhead b{font-size:19px;line-height:1.25}.dzhead span{font-size:14px;opacity:.92}
+.dzs{border-top:1px solid var(--line);padding:10px 0 4px}.dzs h4{margin:0 0 4px;font-size:16px}.dzlink{border:2px solid #f5c400}.tk.dzck input:checked+span{color:var(--ink);text-decoration:none;font-weight:600}
 .cv{margin:6px 0;font-weight:600}.cv.g{color:#1f7a3a}.cv.r{color:#c0392b}.res div{padding:6px 0}.res span{display:block;color:var(--mute);font-size:13px}.res b{font-size:20px}
 .kitsvg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto;color:var(--ink);font-family:inherit}
 .kitpic{background:var(--card);border-radius:12px;padding:10px;margin:10px 0}
@@ -1021,6 +1023,7 @@ function planHTML(){const p=st.pl,{j,r}=jobCalc(),ai=p.ai;if(!p.items)loadTempla
   <div class="two">${j.L!=='—'?`<div><label for="pL" class="lab">${esc(j.L)}</label>${HQ('Walk the real route the cable takes (up walls, across ceilings) and measure it. The app adds nothing here – add about 10% spare yourself.')}<input id="pL" class="inp" inputmode="decimal" value="${esc(p.L)}"></div>`:''}<div><label for="pP" class="lab">${esc(j.P)}</label>${HQ('How many of the item you are fitting (or the kW for a shower, hours for fault finding).')}<input id="pP" class="inp" inputmode="decimal" value="${esc(p.P)}"></div></div>
   <button class="btn wide" type="button" id="reload">Recalculate materials & hours</button>`}
  </section>
+ <section class="pcard dzlink"><h2>🧮 Before you install: design calcs</h2><p class="help">Cable size, breaker / RCBO, correction factors, volt drop, Zs and the CPC check – worked out for this job before you buy cable or drill a hole.</p><button class="btn wide" type="button" id="toDesign">Do the design calculations</button></section>
  <section class="pcard"><h2>How to do it – step by step</h2><ol class="steps">${((ai&&ai.steps&&ai.steps.length)?ai.steps:(JOB_STEPS[p.job]||[])).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${ai?'':'<p class="help">General guide – always follow the manufacturer\'s instructions and BS 7671.</p>'}</section>
  <section class="pcard"><h2>What you need to know</h2>
   <ul class="req">${(reqs||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
@@ -1070,14 +1073,15 @@ const CC={
 const cn=v=>{v=parseFloat(String(v??'').replace(',','.'));return isFinite(v)?v:null};
 const r2=(x,d=2)=>Math.round(x*10**d)/10**d;
 const cv=id=>cn(($(id)||{}).value);
-let calcSel=st.calc||'size';
-const CALCS=[['size','Cable size'],['vd','Volt drop'],['zs','Zs / R1+R2'],['adia','Adiabatic'],['ib','Load current'],['ohm','Ohm\'s law'],['ring','Ring & IR']];
+let calcSel=st.calc||'design';
+const CALCS=[['design','✅ Full design – do first'],['size','Cable size'],['vd','Volt drop'],['zs','Zs / R1+R2'],['adia','Adiabatic'],['ib','Load current'],['ohm','Ohm\'s law'],['ring','Ring & IR']];
 function opt(o,sel){return (Array.isArray(o)?o:Object.entries(o)).map(([k,v])=>`<option value="${k}" ${String(sel)===String(k)?'selected':''}>${esc(v)}</option>`).join('')}
 function renderCalc(){const v=$('calcView');if(!v)return;const S=st.cin=st.cin||{};const g=(k,d)=>S[k]??d;
  const f=(id,label,val,unit,extra='')=>`<label class="cl"><span>${label}</span><span class="cin"><input class="inp" id="${id}" inputmode="decimal" value="${esc(val??'')}" ${extra}>${unit?`<b>${unit}</b>`:''}</span></label>`;
  const sel=(id,label,o,val)=>`<label class="cl"><span>${label}</span><select class="inp" id="${id}">${opt(o,val)}</select></label>`;
  const csaO=CC.sz.map(k=>[k,k+' mm² twin & earth']);
  let body='';
+ if(calcSel==='design')body=designForm(f,sel,g);
  if(calcSel==='size')body=`<p class="help">Picks the protective device and the smallest twin &amp; earth cable for the load, then checks volt drop. Ca, Cg and Ci are the correction factors (1 if none).</p>
   ${f('k_ib','Design current Ib',g('k_ib',20),'A')}${sel('k_m','Installation method',CC.meth,g('k_m','C'))}${f('k_l','Length',g('k_l',20),'m')}
   <div class="c3">${f('k_ca','Ca (temp)',g('k_ca',1),'')}${f('k_cg','Cg (grouping)',g('k_cg',1),'')}${f('k_ci','Ci (insulation)',g('k_ci',1),'')}</div>
@@ -1098,6 +1102,7 @@ function renderCalc(){const v=$('calcView');if(!v)return;const S=st.cin=st.cin||
  calcRun()}
 const ok=(b,t)=>`<div class="cv ${b?'g':'r'}">${b?'✅':'❌'} ${t}</div>`;
 function calcRun(){const o=$('cres');if(!o)return;let h='';
+ if(calcSel==='design')h=designHTML();
  if(calcSel==='size'){const ib=cv('k_ib'),m=$('k_m').value,L=cv('k_l')||0,c=(cv('k_ca')||1)*(cv('k_cg')||1)*(cv('k_ci')||1),lim=$('k_use').value==='l'?6.9:11.5;
   if(ib){const In=CC.dev.find(x=>x>=ib);if(!In)h='<div class="cv r">Over 63 A – needs a bigger cable/SWA design.</div>';else{const It=In/c;const T=CC.iz[m];const k=CC.sz.find(s=>T[s]>=It);
    if(!k)h=`<p>Device <b>${In} A</b>. Needs It ≥ ${r2(It,1)} A – bigger than 16 mm² twin &amp; earth in this method. Change the method or use a bigger cable.</p>`;
@@ -1117,8 +1122,129 @@ function calcRun(){const o=$('cres');if(!o)return;let h='';
   if(r1&&r2v){h+=`<div class="big">R1+R2 ≈ ${r2((r1+r2v)/4,3)} Ω</div><p>(${r1} + ${r2v}) ÷ 4. Also expect r1+rn ÷ 4 = ${rn?r2((r1+rn)/4,3):'–'} Ω between L–N at each socket.</p>${rn!=null?ok(Math.abs(r1-rn)<=0.05,`r1 and rn within 0.05 Ω (difference ${r2(Math.abs(r1-rn),3)} Ω)`):''}<p class="help">For 2.5/1.5 cable r2 should be about 1.67 × r1 = ${r2(r1*1.67,2)} Ω.</p>`}
   if(irs.length){const rt=1/irs.reduce((a,x)=>a+1/x,0);h+=`<p style="margin-top:10px">Combined insulation resistance: <b>${r2(rt,1)} MΩ</b></p>${ok(rt>=1,'Minimum 1.0 MΩ for 230 V circuits (Table 64)')}`}}
  o.innerHTML=h||'<p class="help">Fill in the boxes to see the answer.</p>'}
-document.addEventListener('input',e=>{if(!e.target.closest||!e.target.closest('#calcView'))return;st.cin=st.cin||{};st.cin[e.target.id]=e.target.value;save();calcRun()});
-document.addEventListener('change',e=>{if(!e.target.closest||!e.target.closest('#calcView'))return;st.cin=st.cin||{};st.cin[e.target.id]=e.target.value;save();calcRun()});
+document.addEventListener('input',e=>{if(!e.target.closest||!e.target.closest('#calcView'))return;st.cin=st.cin||{};st.cin[e.target.id]=e.target.type==='checkbox'?e.target.checked:e.target.value;save();calcRun()});
+document.addEventListener('change',e=>{if(!e.target.closest||!e.target.closest('#calcView'))return;st.cin=st.cin||{};st.cin[e.target.id]=e.target.type==='checkbox'?e.target.checked:e.target.value;save();calcRun()});
+document.addEventListener('change',e=>{const id=e.target.id;if(!e.target.closest||!e.target.closest('#calcView'))return;
+ if(id==='d_pre'){designPreset(e.target.value);save();renderCalc()}
+ else if(id==='d_cab'){st.cin.d_m='C';save();renderCalc()}
+ else if(id==='d_earth'){const tt=e.target.value==='tt',z=cn(st.cin.d_ze);if(tt&&(z==null||z<2))st.cin.d_ze=100;if(!tt&&(z==null||z>=2))st.cin.d_ze=e.target.value==='tns'?0.8:0.35;save();renderCalc()}});
+/* ================= FULL CIRCUIT DESIGN (do before you install) ================= */
+const DZ={
+ pre:{
+  light:{n:'Lighting circuit',u:'W',load:600,min:'1.0',use:'l'},
+  ring:{n:'Ring final – sockets 32 A',fixed:32,min:'2.5',ring:1,sock:1},
+  r20:{n:'Radial sockets 20 A',fixed:20,min:'2.5',sock:1},
+  r32:{n:'Radial sockets 32 A',fixed:32,min:'4',sock:1},
+  shower:{n:'Electric shower',u:'kW',load:9.5,bath:1},
+  cooker:{n:'Cooker / hob (with diversity)',u:'kW',load:10,cook:1},
+  imm:{n:'Immersion heater',u:'kW',load:3},
+  ev:{n:'EV charger (7 kW = 32 A)',u:'A',load:32,ev:1,out:1},
+  motor:{n:'Motor / pump / inductive load',u:'kW',load:2.2,curve:'C',pf:0.85},
+  outb:{n:'Sub-main to garage / outbuilding',u:'A',load:32,cab:'swa'},
+  other:{n:'Other fixed load',u:'kW',load:3}
+ },
+ meth:{te:{C:'C – clipped direct to a wall / surface',A:'A – in conduit in an insulated wall','100':'100 – above plasterboard ceiling, insulation ≤ 100 mm','101':'101 – above plasterboard ceiling, insulation > 100 mm','102':'102 – stud wall with insulation, cable touching inner wall','103':'103 – stud wall with insulation, not touching inner wall'},
+       swa:{C:'C – clipped to a wall / surface',D:'D – buried direct in the ground'}},
+ iz:{te:Object.assign({},CC.iz,{'101':{'1.0':10.5,'1.5':13,'2.5':17,'4':22,'6':27,'10':36,'16':46},'102':{'1.0':13,'1.5':16,'2.5':21,'4':27,'6':35,'10':47,'16':63}}),
+     swa:{C:{'1.5':27,'2.5':36,'4':49,'6':62,'10':85,'16':110,'25':146},D:{'1.5':25,'2.5':33,'4':43,'6':53,'10':71,'16':91,'25':116}}},
+ mva:{te:CC.mva,swa:{'1.5':31,'2.5':19,'4':12,'6':7.9,'10':4.7,'16':2.9,'25':1.85}},
+ sz:{te:CC.sz,swa:['1.5','2.5','4','6','10','16','25']},
+ cpc:{'1.0':'1.0/1.0','1.5':'1.5/1.0','2.5':'2.5/1.5','4':'4/1.5','6':'6/2.5','10':'10/4','16':'16/6'},
+ rc:{'1.5':12.10,'2.5':7.41,'4':4.61,'6':3.08,'10':1.83,'16':1.15,'25':0.727},
+ ca:{te:{25:1.03,30:1,35:0.94,40:0.87,45:0.79,50:0.71},swa:{25:1.02,30:1,35:0.96,40:0.91,45:0.87,50:0.82}},
+ cg:{b:[1,0.8,0.7,0.65,0.6,0.57,0.54,0.52,0.5],s:[1,0.85,0.79,0.75,0.73,0.72,0.72,0.71,0.7]},
+ ci:{0:1,50:0.88,100:0.78,200:0.63,400:0.51,500:0.5},
+ inst:{B:5,C:10,D:20},
+ dev:[6,10,16,20,25,32,40,45,50,63],
+ zs:{B:Object.assign({},CC.zs.B,{45:0.97}),C:Object.assign({},CC.zs.C,{45:0.49}),D:Object.assign({},CC.zs.D,{45:0.24})}
+};
+const JOB2PRE={extlight:'light',light:'light',downl:'light',fan:'light',gardenlight:'light',socket:'ring',outsock:'r20',radial:'r20',cooker:'cooker',shower:'shower',ev:'ev',outb:'outb'};
+function designPreset(k){const P=DZ.pre[k]||DZ.pre.other,S=st.cin=st.cin||{};S.d_pre=k;S.d_load=P.load??'';S.d_unit=P.u||'kW';S.d_pf=P.pf||1;S.d_curve=P.curve||'B';S.d_in='auto';S.d_cab=P.cab||'te';S.d_m='C';S.d_bath=!!P.bath;S.d_out=!!P.out}
+function designForm(f,sel,g){const k=g('d_pre','light'),P=DZ.pre[k]||DZ.pre.other,cab=g('d_cab',P.cab||'te'),tt=g('d_earth','tncs')==='tt';
+ const ck=(id,l)=>`<label class="tk dzck"><input type="checkbox" id="${id}" ${g(id,false)===true||g(id,false)==='true'?'checked':''}><span>${l}</span></label>`;
+ const ms=DZ.meth[cab],m=ms[g('d_m','C')]?g('d_m','C'):'C';
+ return `<p class="help"><b>Do this before you buy cable or fit anything.</b> Fill in what you know – it works out Ib, the breaker / RCBO, the cable size with correction factors, volt drop, Zs, the CPC (adiabatic) and the RCD you need, and shows every working.</p>
+ <h4 class="sub">1 · What are you supplying?</h4>
+ ${sel('d_pre','Circuit',Object.fromEntries(Object.entries(DZ.pre).map(([a,b])=>[a,b.n])),k)}
+ ${P.fixed?`<p class="help">Socket circuits are designed for the full device rating (Ib = ${P.fixed} A).</p>`:`<div class="c2">${f('d_load','Load',g('d_load',P.load),'')}${sel('d_unit','Unit',{kW:'kW',W:'W',A:'A (amps)'},g('d_unit',P.u||'kW'))}</div>
+ ${f('d_pf','Power factor (1 for heaters, showers, ovens)',g('d_pf',P.pf||1),'')}${P.cook?ck('d_cs','Cooker switch has a socket (+5 A)'):''}`}
+ <h4 class="sub">2 · Cable and route</h4>
+ ${P.ring?'<p class="help">Ring final: 2.5/1.5 mm² twin &amp; earth (Appendix 15).</p>':sel('d_cab','Cable type',{te:'Twin & earth (70 °C PVC)',swa:'SWA 3-core XLPE (90 °C), one core as CPC'},cab)}
+ ${sel('d_m','Installation method',ms,m)}${f('d_l',P.ring?'Total ring length (end to end)':'Length of run (measure the real route)',g('d_l',20),'m')}
+ ${sel('d_amb','Air temperature along the route',{25:'25 °C',30:'30 °C (normal)',35:'35 °C',40:'40 °C',45:'45 °C (loft in summer)',50:'50 °C'},g('d_amb',30))}<div class="c2">${sel('d_grp','Circuits run together',Object.fromEntries([1,2,3,4,5,6,7,8,9].map(n=>[n,n===1?'1 (alone)':String(n)])),g('d_grp',1))}${sel('d_gar','How',{b:'Bunched',s:'Side by side on wall'},g('d_gar','b'))}</div>
+ ${(P.ring||cab==='te')?sel('d_ins','Cable surrounded by thermal insulation (method C only)',{0:'No',50:'50 mm',100:'100 mm',200:'200 mm',400:'400 mm',500:'500 mm or more'},g('d_ins',0)):''}
+ <h4 class="sub">3 · Protective device</h4>
+ <div class="c2">${sel('d_curve','Curve',{B:'Type B',C:'Type C',D:'Type D'},g('d_curve',P.curve||'B'))}${P.fixed?'':sel('d_in','Rating',Object.assign({auto:'Auto'},Object.fromEntries(DZ.dev.map(x=>[x,x+' A']))),g('d_in','auto'))}</div>
+ <h4 class="sub">4 · Supply and location</h4>
+ <div class="c2">${sel('d_earth','Earthing system',{tncs:'TN-C-S (PME)',tns:'TN-S',tt:'TT (earth rod)'},g('d_earth','tncs'))}${f('d_ze',tt?'RA – earth electrode resistance':'Ze (measured, or DNO max)',g('d_ze',tt?100:0.35),'Ω')}</div>
+ ${tt?'':'<p class="help">No reading yet? DNO maximums: TN-C-S 0.35 Ω, TN-S 0.8 Ω. Always measure Ze on site before you finalise.</p>'}
+ <div>${ck('d_bath','In a bathroom / shower room')}${ck('d_out','Feeds equipment used outdoors')}${ck('d_wall','Cable concealed in a wall < 50 mm deep (no earthed metal cover)')}</div>`}
+function designCalc(){const S=st.cin||{},g=(k,d)=>S[k]??d,k=g('d_pre','light'),P=DZ.pre[k]||DZ.pre.other;
+ const yes=id=>S[id]===true||S[id]==='true';
+ const cab=P.ring?'te':(g('d_cab',P.cab||'te')),meth=DZ.meth[cab][g('d_m','C')]?g('d_m','C'):'C';
+ const L=cn(g('d_l',20))??0,earth=g('d_earth','tncs'),tt=earth==='tt',ze=cn(g('d_ze',tt?100:0.35)),curve=g('d_curve',P.curve||'B');
+ const W=[],out={};let Ib,ibTxt;
+ // 1. design current
+ if(P.fixed){Ib=P.fixed;ibTxt=`Socket circuit – Ib is taken as the device rating: <b>Ib = ${Ib} A</b>`}
+ else{const ld=cn(g('d_load',P.load)),u=g('d_unit',P.u||'kW'),pf=cn(g('d_pf',P.pf||1))||1;if(!ld)return{err:'Enter the load (kW, W or A).'};
+  if(u==='A'){Ib=ld;ibTxt=`Ib = <b>${r2(Ib,1)} A</b> (entered)`}else{const w=u==='kW'?ld*1000:ld;Ib=w/(230*pf);ibTxt=`Ib = P ÷ (U × pf) = ${w} ÷ (230 × ${pf}) = <b>${r2(Ib,1)} A</b>`}
+  if(P.cook){const raw=Ib,cs=yes('d_cs');Ib=raw>10?10+0.3*(raw-10)+(cs?5:0):raw+(cs?5:0);ibTxt+=`<br>Cooker diversity: 10 A + 30% of the rest${cs?' + 5 A for the socket':''} = 10 + 0.3 × ${r2(Math.max(0,raw-10),1)}${cs?' + 5':''} = <b>${r2(Ib,1)} A</b>`}}
+ // 2. device
+ let In=P.fixed||(g('d_in','auto')==='auto'?DZ.dev.find(x=>x>=Ib):+g('d_in','auto'));
+ if(!In)return{err:`Ib = ${r2(Ib,1)} A is over 63 A – that needs a sub-main / three-phase design with the bigger tables. Ask a qualified designer.`,ibTxt};
+ const inOk=Ib<=In;
+ // 3. correction factors
+ const amb=+g('d_amb',30),Ca=meth==='D'?1:(DZ.ca[cab][amb]||1),n=+g('d_grp',1),Cg=(DZ.cg[g('d_gar','b')]||DZ.cg.b)[n-1]||1;
+ let ins=+g('d_ins',0),Ci=1,ciNote='';if(cab==='te'&&ins){if(meth==='C')Ci=DZ.ci[ins];else ciNote=`Method ${meth} already allows for the insulation, so Ci = 1.`}
+ const C=Ca*Cg*Ci,need=P.ring?20:In,ItReq=need/C,lim=P.use==='l'?6.9:11.5,k_=cab==='te'?115:143,mult=cab==='te'?1.2:1.28;
+ // 4-7. try cable sizes
+ const sizes=P.ring?['2.5']:DZ.sz[cab].filter(s=>+s>=+(P.min||'1.0'));
+ const test=s=>{const it=DZ.iz[cab][meth][s],Le=P.ring?L/4:L,mva=DZ.mva[cab][s],vd=mva*Ib*Le/1000,r12=cab==='te'?CC.rm[DZ.cpc[s]]:2*DZ.rc[s],R=r12*Le/1000,Rh=R*mult,zs=(ze||0)+Rh,mx=tt?1667:DZ.zs[curve][In];
+  const If=230/zs,inst=!tt&&If>=DZ.inst[curve]*In,t=tt?0.2:(inst?0.1:5),Smin=Math.sqrt(If*If*t)/k_,cpc=cab==='te'?+DZ.cpc[s].split('/')[1]:+s;
+  return{s,it,Iz:it*C,okI:it>=ItReq,mva,vd,okV:vd<=lim,r12,R,Rh,zs,mx,okZ:zs<=mx,If,t,inst,Smin,cpc,okA:cpc>=Smin,Le}};
+ const all=sizes.map(test),firstI=all.find(x=>x.okI),pick=all.find(x=>x.okI&&x.okV&&x.okZ&&x.okA),c=pick||firstI||all[all.length-1];
+ const why=[];if(pick&&firstI&&pick.s!==firstI.s){if(!firstI.okV)why.push('volt drop');if(!firstI.okZ)why.push('Zs');if(!firstI.okA)why.push('the CPC (adiabatic)')}
+ // RCD rules
+ const rc=[];if(P.sock)rc.push('Socket-outlets rated up to 32 A – Reg 411.3.3');if(k==='light')rc.push('Lighting circuits in a dwelling – Reg 411.3.4');
+ if(yes('d_bath')||P.bath)rc.push('All circuits in a room with a bath or shower – Reg 701.411.3.3');if(yes('d_out'))rc.push('Mobile equipment used outdoors (up to 32 A) – Reg 411.3.3');
+ if(yes('d_wall'))rc.push('Cables concealed in a wall less than 50 mm deep – Reg 522.6.202 / 522.6.203');if(P.ev)rc.push('Each EV charging point – Reg 722.531.3.101');if(tt)rc.push('TT system – the RCD gives the fault protection (Reg 411.5)');
+ const needRCD=rc.length>0,rcdType=P.ev?'Type A 30 mA RCBO + 6 mA DC detection (RDC-DD) in the charger, or a Type B RCD':'30 mA Type A';
+ const dev=(needRCD?'RCBO':'MCB')+` ${In} A Type ${curve}`+(needRCD?'':' (RCBO recommended)');
+ const pfc=!tt&&ze?230/ze:null;
+ const cabName=cab==='te'?`${P.ring?'2.5/1.5':DZ.cpc[c.s]} mm² twin & earth`:`${c.s} mm² 3-core SWA`;
+ const lenV=lim*1000/(c.mva*Ib)*(P.ring?4:1),lenZ=tt?null:Math.max(0,(c.mx-(ze||0))/(c.r12*mult/1000))*(P.ring?4:1),maxLen=Math.min(lenV,lenZ??Infinity);
+ const allOk=!!pick&&inOk;
+ return{allOk,Ib,ibTxt,In,inOk,curve,dev,needRCD,rcdType,rc,Ca,Cg,Ci,ciNote,C,need,ItReq,c,why,firstI,cab,meth,lim,k_,mult,tt,ze,pfc,cabName,maxLen,L,P,amb,n,ins,firstFail:!firstI}}
+function designHTML(){const d=designCalc();if(d.err)return`${d.ibTxt?`<p>${d.ibTxt}</p>`:''}<div class="cv r">${d.err}</div>`;
+ const {c,P}=d,mN=DZ.meth[d.cab][d.meth];
+ if(d.firstFail)return`<p>${d.ibTxt}</p><div class="cv r">❌ No ${d.cab==='te'?'twin & earth':'SWA'} size in this table can carry It ≥ ${r2(d.ItReq,1)} A in method ${d.meth}. ${P.ring?'Use a radial circuit instead, or change the route.':'Change the route / method, reduce grouping, or use a bigger cable type.'}</div>`;
+ const head=d.allOk?`<div class="dzhead ok"><span>✅ Install this</span><b>${esc(d.cabName)}</b><b>${esc(d.dev)}${d.needRCD?' · '+esc(d.rcdType):''}</b><span>Max length for this design: ${r2(d.maxLen,0)} m (you have ${d.L} m)</span></div>`
+  :`<div class="dzhead bad"><span>❌ This design does not work yet</span><b>${!d.inOk?`Device ${d.In} A is smaller than Ib ${r2(d.Ib,1)} A`:'No cable size passes every check'}</b><span>See the red lines below and change the device, cable, route or length.</span></div>`;
+ const ckL=(b,t)=>ok(b,t);
+ return `${head}
+ <div class="dzs"><h4>1 · Design current (Ib)</h4><p>${d.ibTxt}</p></div>
+ <div class="dzs"><h4>2 · Breaker / RCBO (In)</h4><p>Choose the next standard rating at or above Ib: <b>In = ${d.In} A</b>, Type ${d.curve}.</p>${ckL(d.inOk,`Ib ${r2(d.Ib,1)} A ≤ In ${d.In} A`)}
+  ${d.pfc?`<p>Prospective fault current at the board ≈ 230 ÷ Ze = 230 ÷ ${d.ze} = <b>${r2(d.pfc/1000,2)} kA</b>.</p>${ckL(d.pfc<=6000,`Within a 6 kA device (most consumer units are also rated 16 kA conditional with a 100 A BS 88-3 fuse)`)}`:''}
+  <p class="help">Type B for general loads; Type C where there is a high switch-on current (motors, lots of LED drivers). Measure PFC on site and use the higher of PSCC and PEFC.</p></div>
+ <div class="dzs"><h4>3 · Correction factors</h4><p>Ca (${d.meth==='D'?'ground – 1.00 at 20 °C':d.amb+' °C, Table 4B1'}) = <b>${d.Ca}</b> · Cg (${d.n} circuit${d.n>1?'s':''}, Table 4C1) = <b>${d.Cg}</b> · Ci (${d.ins?d.ins+' mm insulation, Table 52.2':'no insulation'}) = <b>${d.Ci}</b></p>${d.ciNote?`<p class="help">${d.ciNote}</p>`:''}
+  <p>It ≥ ${P.ring?'20 A (ring: Iz must be at least 20 A, Reg 433.1.204)':'In'} ÷ (Ca × Cg × Ci) = ${d.need} ÷ ${r2(d.C,3)} = <b>${r2(d.ItReq,1)} A</b></p></div>
+ <div class="dzs"><h4>4 · Cable size (current-carrying capacity)</h4><p>Method ${esc(mN)}.<br><b>${esc(d.cabName)}</b> has It = ${c.it} A ${d.cab==='te'?'(Table 4D5)':'(Table 4E4A)'}.</p>${ckL(c.okI,`It ${c.it} A ≥ ${r2(d.ItReq,1)} A`)}${ckL(c.Iz>=d.In||P.ring,`Iz = It × C = ${c.it} × ${r2(d.C,3)} = ${r2(c.Iz,1)} A ${P.ring?'≥ 20 A':'≥ In '+d.In+' A  (Ib ≤ In ≤ Iz)'}`)}
+  ${d.why.length?`<p class="help">⬆️ Went up from ${d.firstI.s} mm² to ${c.s} mm² because of ${d.why.join(' and ')}.</p>`:''}</div>
+ <div class="dzs"><h4>5 · Voltage drop</h4><p>VD = mV/A/m × Ib × L ÷ 1000${P.ring?' (ring: load at the mid-point, L ÷ 4)':''} = ${c.mva} × ${r2(d.Ib,1)} × ${r2(c.Le,1)} ÷ 1000 = <b>${r2(c.vd,2)} V (${r2(c.vd/230*100,1)}%)</b></p>${ckL(c.okV,`Limit ${d.lim} V (${d.lim===6.9?'3% lighting':'5% other circuits'}, Appendix 4)`)}</div>
+ <div class="dzs"><h4>6 · Earth fault loop (Zs)</h4><p>R1+R2 = ${r2(c.r12,2)} mΩ/m × ${r2(c.Le,1)} m ÷ 1000 = ${r2(c.R,3)} Ω → × ${d.mult} (hot) = <b>${r2(c.Rh,3)} Ω</b><br>Zs = ${d.tt?'RA':'Ze'} + (R1+R2) = ${d.ze} + ${r2(c.Rh,3)} = <b>${r2(c.zs,2)} Ω</b></p>
+  ${d.tt?ckL(c.okZ,`TT: ≤ 1667 Ω for a 30 mA RCD (Table 41.5). Aim for RA under 200 Ω.`):ckL(c.okZ,`Max Zs for Type ${d.curve} ${d.In} A = ${c.mx} Ω (Table 41.3). When testing (cold) aim for ≤ ${r2(c.mx*0.8,2)} Ω (80%).`)}</div>
+ <div class="dzs"><h4>7 · CPC check (adiabatic)</h4><p>Fault current If = 230 ÷ ${r2(c.zs,2)} = <b>${r2(c.If,0)} A</b> → disconnects in about ${c.t} s${d.tt?' (TT max)':c.inst?` (above ${DZ.inst[d.curve]} × In = instant trip)`:' – NOT instant, check the curve'}.<br>S = √(I²t) ÷ k = √(${r2(c.If,0)}² × ${c.t}) ÷ ${d.k_} = <b>${r2(c.Smin,2)} mm²</b></p>${ckL(c.okA,`CPC ${c.cpc} mm² ≥ ${r2(c.Smin,2)} mm² (Reg 543.1.3, k from Table 54.3)`)}</div>
+ <div class="dzs"><h4>8 · RCD / RCBO</h4>${d.needRCD?`<p><b>30 mA RCD protection needed – fit an RCBO (${esc(d.rcdType)}).</b></p><ul class="req">${d.rc.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p>No RCD rule triggered by what you entered, but an RCBO is still the best choice – almost every new circuit in a home needs one.</p>`}
+  ${P.cab==='swa'?'<p class="help">Sub-main to an outbuilding: fit RCBOs in the outbuilding board. If there is a PME (TN-C-S) supply and the building has metal pipes, a concrete floor or an EV / outdoor use, consider making the outbuilding TT with its own earth rod (Reg 411.4.2 / 722.411.4.1).</p>':''}<p class="help">Type A (not AC) for most loads (Reg 531.3.3). Consider AFDDs on socket circuits (Reg 421.1.7 – required in HMOs and high-risk residential buildings) and an SPD at the board (Section 443).</p></div>
+ <div class="dzs"><h4>Still to check on site before you install</h4><ul class="req"><li>Measure Ze and PFC at the origin – don't rely on the DNO figure</li><li>Main fuse size and maximum demand: can the supply take the extra ${r2(d.Ib,1)} A?</li><li>Spare way in the consumer unit, and the same make of RCBO</li><li>Earthing conductor (usually 16 mm²) and main bonding (usually 10 mm²) present and sized correctly</li><li>Cable route: safe zones, notches/holes in joists, fire barriers, keep away from heat</li><li>Part P: new circuits, and work in bathrooms, are notifiable</li></ul></div>
+ <div class="shbtns"><button type="button" class="btn" id="dzCopy">Copy design</button>${st.pl?'<button type="button" class="btn" id="dzNotes">Add to job notes</button>':''}</div>`}
+function designText(){const d=designCalc();if(d.err)return d.err;const c=d.c;
+ return[`CIRCUIT DESIGN – ${d.P.n}`,`Ib = ${r2(d.Ib,1)} A · Device: ${d.dev}${d.needRCD?' ('+d.rcdType+')':''}`,`Cable: ${d.cabName}, method ${d.meth}, ${d.L} m · Ca ${d.Ca} × Cg ${d.Cg} × Ci ${d.Ci} = ${r2(d.C,3)} · It needed ${r2(d.ItReq,1)} A, cable It ${c.it} A`,`Volt drop ${r2(c.vd,2)} V (${r2(c.vd/230*100,1)}%) – limit ${d.lim} V`,`Zs ${r2(c.zs,2)} Ω – max ${c.mx} Ω${d.tt?' (TT, 30 mA RCD)':''}`,`CPC: needs ${r2(c.Smin,2)} mm², has ${c.cpc} mm²`,d.allOk?`RESULT: OK – max length ${r2(d.maxLen,0)} m`:'RESULT: NOT OK – change the design'].join('\n')}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='dzCopy'){const t=designText();try{navigator.clipboard.writeText(t).then(()=>toast('Design copied'),()=>toast('Copy blocked'))}catch(err){toast('Copy blocked')}}
+ if(b.id==='dzNotes'&&st.pl){st.pl.notes=(st.pl.notes?st.pl.notes+'\n\n':'')+designText();save();toast('Added to the job notes in the Job planner')}
+ if(b.id==='toDesign'){const p=st.pl||{};designPreset(JOB2PRE[p.job]||'other');const S=st.cin;if(num(p.L))S.d_l=num(p.L);if(p.job==='shower'&&num(p.P))S.d_load=num(p.P);calcSel=st.calc='design';save();setTab('calc')}});
+
 document.addEventListener('click',e=>{const b=e.target.closest('[data-calc]');if(!b)return;calcSel=st.calc=b.dataset.calc;save();renderCalc()});
 
 function setTab(t){st.tab=t;save();['check','plan','wz','codes','calc'].forEach(x=>document.body.classList.toggle('t-'+x,t===x));document.querySelectorAll('#tabs button').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});if(t==='plan')renderPlan();if(t==='wz')renderWz();if(t==='codes')renderCodes();if(t==='calc')renderCalc();window.scrollTo(0,0)}
