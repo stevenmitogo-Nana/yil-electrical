@@ -91,7 +91,7 @@ body:not(.t-calc) #calcView{display:none}
   <div class="hd">
     <div class="row1">
       <h1>YIL Electrical</h1>
-      <div class="acts"><button class="btn" id="helpBtn" type="button">Help: on</button><button class="btn" id="jobsBtn" type="button">💾 Jobs</button><button class="btn" id="newJob" type="button">New job</button><button class="btn" id="share" type="button" hidden>Share</button><button class="btn pri" id="copy" type="button">Copy report</button></div>
+      <div class="acts"><button class="btn" id="helpBtn" type="button">Help: on</button><button class="btn" id="jobsBtn" type="button">💾 Jobs / PDF</button><button class="btn" id="newJob" type="button">New job</button><button class="btn" id="share" type="button" hidden>Share</button><button class="btn pri" id="copy" type="button">Copy report</button></div>
     </div>
   </div>
 </header>
@@ -271,11 +271,21 @@ textarea{min-height:200px;font-size:13px!important;font-family:ui-monospace,mono
 .modal .acts{justify-content:flex-end}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
+#printArea{display:none}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block;color:#000;background:#fff;font:11pt/1.4 Arial,sans-serif}
+#printArea header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #b38600;padding-bottom:6px;margin-bottom:8px}
+#printArea .pco{font-size:18pt}#printArea .pt{font-size:11pt;font-weight:700}#printArea .pdis{font-size:9pt;color:#444;margin:4px 0 10px}
+#printArea h2{font-size:12pt;background:#eee;padding:4px 6px;margin:12px 0 4px;break-after:avoid}#printArea h3{font-size:11pt;margin:8px 0 2px}
+#printArea table{width:100%;border-collapse:collapse}#printArea td{border-bottom:1px solid #ccc;padding:3px 4px;vertical-align:top}#printArea td:first-child{width:45%;color:#333}
+#printArea tr{break-inside:avoid}#printArea .po b{color:#fff;padding:1px 6px;border-radius:4px;font-size:9pt}#printArea .pf{color:#a33;margin:0 0 4px 12px}
+#printArea .psig{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:28px;break-inside:avoid}#printArea .psig span{display:block;border-bottom:1px solid #000;height:28px}
+@page{margin:14mm}}
 </style>
 </main>
 
 <div class="modal" id="modal"><div><p>Start a new job? This clears every answer, circuit and observation on this phone. Copy the report first if you need it.</p><div class="acts"><button class="btn" type="button" id="mNo">Cancel</button><button class="btn" type="button" id="mSaveNew">Save job, then clear</button><button class="btn pri" type="button" id="mYes" style="background:var(--c1);border-color:var(--c1)">Clear all</button></div></div></div>
 <div class="modal" id="jobsM"><div id="jobsBox" style="max-width:420px;max-height:86vh;overflow:auto"></div></div>
+<div id="printArea"></div>
 <input type="file" id="jobIn" accept=".json,application/json,text/plain" hidden>
 <div class="toast" id="toast" role="status"></div>
 
@@ -1363,6 +1373,22 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
 if(navigator.share)$('share').hidden=false;
 document.addEventListener('click',e=>{if(e.target.id==='share'){navigator.share({title:'Inspection & test report',text:report()}).catch(()=>{})}});
 
+
+function printReport(){const co=(($('jCo')&&$('jCo').value)||localStorage.getItem('elec-company')||'').trim();try{localStorage.setItem('elec-company',co)}catch(e){}
+ const L=report().split('\n'),cc={C1:'#c0392b',C2:'#e67e22',C3:'#2e6fd8',FI:'#7d3cc8',LIM:'#666'};let h='',inT=false,lastH=-1;const close=()=>{if(inT){h+='</table>';inT=false}};
+ L.forEach((x,i)=>{if(i===0)return;if(!x.trim()){close();return}
+  if(x==='(not filled in)'&&lastH>=0){h=h.slice(0,lastH);lastH=-1;return}
+  let m;if(m=x.match(/^== (.*) ==$/)){close();lastH=h.length;h+=`<h2>${escJ(m[1])}</h2>`;return}lastH=-1;if(0){}
+  else if(m=x.match(/^-- (.*)/)){close();h+=`<h3>${escJ(m[1])}</h3>`}
+  else if(m=x.match(/^\s+→ (.*)/)){close();h+=`<p class="pf">⚠ ${escJ(m[1])}</p>`}
+  else if(m=x.match(/^(\d+)\. \[(\w+|-)\] (.*)/)){close();h+=`<p class="po"><b style="background:${cc[m[2]]||'#888'}">${escJ(m[2])}</b> ${m[1]}. ${escJ(m[3])}</p>`}
+  else if((m=x.match(/^([^:]{2,90}): (.*)$/))&&!/^Overall/.test(x)){if(!inT){h+='<table>';inT=true}h+=`<tr><td>${escJ(m[1])}</td><td>${escJ(m[2])}</td></tr>`}
+  else{close();h+=`<p>${escJ(x)}</p>`}});close();
+ $('printArea').innerHTML=`<header><div><b class="pco">${escJ(co)}</b><div class="pt">${escJ(L[0])}</div></div><div class="pd">${new Date().toLocaleDateString('en-GB')}</div></header>
+ <p class="pdis">This is an inspection summary from YIL Electrical. It is not a BS 7671 certificate – issue the correct EIC, EICR or Minor Works certificate as well.</p>${h}
+ <div class="psig"><div>Inspector name<span></span></div><div>Signature<span></span></div><div>Date<span></span></div></div>`;
+ $('jobsM').classList.remove('on');setTimeout(()=>window.print(),100)}
+document.addEventListener('click',e=>{if(e.target.closest('#jPrint'))printReport()});
 // ---- Saved jobs + backup (all on this phone) ----
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const JK='elec-jobs-v1';const jobsGet=()=>{try{return JSON.parse(localStorage.getItem(JK))||[]}catch(e){return[]}};const jobsPut=L=>{try{localStorage.setItem(JK,JSON.stringify(L));return true}catch(e){toast('Phone storage full – delete old jobs');return false}};
@@ -1371,7 +1397,7 @@ const escJ=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function saveJob(nm){const L=jobsGet(),name=(nm||jobName()||'Job').slice(0,80),d=new Date().toISOString(),data=JSON.parse(JSON.stringify(st));const i=L.findIndex(j=>j.name===name);const o={id:i>=0?L[i].id:'j'+Date.now().toString(36),name,d,mode:st.mode,data};if(i>=0)L[i]=o;else L.unshift(o);return jobsPut(L)}
 function jobsView(){const L=jobsGet();$('jobsBox').innerHTML=`<p style="margin:0 0 6px"><b>💾 Saved jobs</b></p><p style="font-size:14px;color:var(--mute);margin:0 0 10px">Keep every inspection on this phone. Save the job you're on, open an old one to check or reprint, and save a backup file to Files / Google Drive.</p>
  <label style="font-size:14px">Name for this job<input id="jobNm" value="${escJ(jobName())}" placeholder="e.g. 12 High St – EICR" style="width:100%;margin:4px 0 8px"></label>
- <div class="acts" style="justify-content:flex-start;flex-wrap:wrap;gap:6px;margin-bottom:12px"><button class="btn pri" type="button" id="jSave">Save current job</button></div>
+ <div class="acts" style="justify-content:flex-start;flex-wrap:wrap;gap:6px;margin-bottom:12px"><button class="btn pri" type="button" id="jSave">Save current job</button><button class="btn" type="button" id="jPrint">🖨️ Print / save PDF</button></div><label style="font-size:14px">Company name on the PDF<input id="jCo" value="${escJ(localStorage.getItem('elec-company')||'SATA Construction')}" style="width:100%;margin:4px 0 10px"></label>
  ${L.length?L.map(j=>`<div style="border-top:1px solid var(--line);padding:8px 0;display:flex;gap:8px;align-items:center"><div style="flex:1;min-width:0"><b style="display:block">${escJ(j.name)}</b><span style="font-size:13px;color:var(--mute)">${new Date(j.d).toLocaleDateString('en-GB')} · ${j.mode==='V'?'EICR / periodic':j.mode==='E'?'New install (EIC)':'Minor works'}</span></div><button class="btn" type="button" data-jopen="${j.id}">Open</button><button class="btn" type="button" data-jdel="${j.id}" aria-label="delete">🗑️</button></div>`).join(''):'<p style="font-size:14px;color:var(--mute)">No saved jobs yet.</p>'}
  <div class="acts" style="justify-content:flex-start;flex-wrap:wrap;gap:6px;margin-top:12px;border-top:1px solid var(--line);padding-top:12px"><button class="btn" type="button" id="jBak">Save backup file</button><button class="btn" type="button" id="jRes">Restore backup</button><button class="btn" type="button" id="jClose">Close</button></div>`}
 async function jobsBackup(){saveJob();const name='YIL-Electrical-jobs-'+new Date().toISOString().slice(0,10)+'.json',txt=JSON.stringify({kind:'yil-electrical',v:1,current:st,jobs:jobsGet()});
