@@ -66,6 +66,8 @@ body:not(.t-calc) #calcView{display:none}
 .cres{margin-top:14px;padding:14px;border-radius:12px;background:color-mix(in srgb,#f5c400 12%,transparent);line-height:1.5}.cres .big{font-size:28px;font-weight:800}.cres p{margin:6px 0}
 .dzhead{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:12px;margin-bottom:10px;color:#fff}.dzhead.ok{background:#1f7a3a}.dzhead.bad{background:#c0392b}.dzhead b{font-size:19px;line-height:1.25}.dzhead span{font-size:14px;opacity:.92}
 .dzs{border-top:1px solid var(--line);padding:10px 0 4px}.dzs h4{margin:0 0 4px;font-size:16px}.dzlink{border:2px solid #f5c400}.tk.dzck input:checked+span{color:var(--ink);text-decoration:none;font-weight:600}
+.plbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700}
+.phbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .cv{margin:6px 0;font-weight:600}.cv.g{color:#1f7a3a}.cv.r{color:#c0392b}.res div{padding:6px 0}.res span{display:block;color:var(--mute);font-size:13px}.res b{font-size:20px}
 .kitsvg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto;color:var(--ink);font-family:inherit}
 .kitpic{background:var(--card);border-radius:12px;padding:10px;margin:10px 0}
@@ -1005,16 +1007,17 @@ function totals(){const p=st.pl,mat=(p.items||[]).reduce((a,i)=>a+(num(i.q)||0)*
 function planHTML(){const p=st.pl,{j,r}=jobCalc(),ai=p.ai;if(!p.items)loadTemplate();
  const reqs=ai?ai.requirements:r.req,cert=ai?ai.certificate:r.cert,notif=ai?ai.notifiable:r.notif;
  return`<div class="guide"><h3>Job planner</h3><p>Pick a job (works offline), or take a photo / describe the job and let Claude work it out. You get what's required, a materials list and a price you can edit. Prices are typical UK retail prices inc. VAT (Dec 2026) – change them to what you pay.</p></div>
+ <div class="plbar"><span>${(p.desc||p.photo||ai)?'📝 Job in progress':'🆕 New job'}</span><button class="btn" type="button" id="plNew">🆕 New job</button></div>
  <section class="pcard" id="aiBox"><h2>Photo or description</h2>
   <p class="help" id="aiNote">Checking whether photo analysis is available…</p>
   <div id="keyBox" hidden></div>
   <div id="aiCtl">
    <label class="pbtn"><input type="file" accept="image/*" capture="environment" id="photo" hidden>📷 Take a photo</label><label class="pbtn" style="margin-top:6px"><input type="file" accept="image/*" id="photo2" hidden>🖼️ Choose from gallery</label>
-   <img id="pv" alt="Job photo" ${p.photo?`src="${p.photo}"`:"hidden"}>${p.photo?'<button class="btn" type="button" id="delPhoto" style="margin-top:6px">Remove photo</button>':""}
+   <img id="pv" alt="Job photo" ${p.photo?`src="${p.photo}"`:"hidden"}>${p.photo?'<div class="phbtns"><button class="btn" type="button" id="retake">📷 Retake</button><button class="btn" type="button" id="delPhoto">✕ Remove photo</button></div>':""}
    <label for="desc" style="display:block;font-weight:600;margin:10px 0 4px">Describe the job</label>
    <textarea id="desc" class="ta" placeholder="e.g. Install a PIR security light above the back door, about 4 m from the hall light switch. House is 1990s, plastic consumer unit.">${esc(p.desc||'')}</textarea>
    <button class="btn pri wide" type="button" id="askAI" ${SAMPLE?"":"hidden"}>Work out this job from the photo</button><button class="btn pri wide" type="button" id="offList" ${SAMPLE?"hidden":""}>📋 Give me everything I need for this job</button>
-   <p class="help" id="aiStatus" role="status"></p>
+   <p class="help" id="aiStatus" role="status"></p><button class="btn wide" type="button" id="aiCancel" hidden>✕ Cancel</button>
   </div>
  </section>
  <section class="pcard"><h2>${ai?'Job: '+esc(ai.title):'Or pick a job template'}</h2>
@@ -1273,20 +1276,21 @@ async function shrink(file){const bmp=await createImageBitmap(file),s=Math.min(1
 async function askAI(){if(aiBusy||!SAMPLE)return;const desc=($('desc').value||'').trim(),stt=$('aiStatus');
  if(!photoBlob&&st.pl.photo){try{photoBlob=await (await fetch(st.pl.photo)).blob()}catch(e){}}
  if(!desc&&!photoBlob){stt.textContent='Add a photo or a description first.';return}
- aiBusy=true;$('askAI').disabled=true;stt.textContent='Working it out… this can take up to a minute.';
+ aiBusy=true;const myRun=++aiRun;$('askAI').disabled=true;stt.textContent='Working it out… this can take up to a minute.';{const cb=$('aiCancel');if(cb)cb.hidden=false}
  const prompt=`You are an experienced UK electrician and estimator helping a newly qualified electrician plan a job in England. Follow BS 7671:2018+A2 (18th Edition), Approved Document P, and GN3. Prices in GBP, typical UK trade-counter retail prices including VAT (Screwfix/Toolstation level) as of late 2026.
 Job description from the electrician: """${desc||'(none – use the photo)'}"""
 ${photoBlob?'A photo of the location is attached. Use what you can see (wall type, existing fittings, consumer unit type, outdoors/indoors, distances).':''}
 Return ONLY JSON with this exact shape:
 {"title":"short job name","summary":"2-3 sentences in plain English: what the job involves and how you would do it","steps":["numbered how-to steps in order, from safe isolation to testing and certification"],"requirements":["each regulation/safety requirement, e.g. 30 mA RCD needed and why, IP rating, cable type and size, earthing, safe zones, isolation"],"questions":["things to check on site that change the job or price"],"safety":["key safety warnings"],"tools":["every tool and piece of equipment needed: access (which ladder), drill and bit sizes, digging tools, safe isolation and test kit, PPE"],"materials":[{"item":"name","qty":number,"price":number}],"labour_hours":number,"certificate":"which certificate (EIC / Minor Works / EICR) and why","notifiable":"whether notifiable under Part P in England and why"}
 Use simple words for a beginner. Include testing time in labour_hours. If the photo or description is unclear, say what you assumed in the summary.`;
- try{const opts={modelTier:'default'};if(photoBlob&&AI_IMG)opts.images=[photoBlob];const res=await SAMPLE.json(prompt,opts);
+ try{const opts={modelTier:'default'};if(photoBlob&&AI_IMG)opts.images=[photoBlob];const res=await Promise.race([SAMPLE.json(prompt,opts),new Promise((_,rej)=>setTimeout(()=>rej({code:'timeout'}),120000))]);if(myRun!==aiRun)return;
   const arr=a=>Array.isArray(a)?a.map(x=>String(x)).slice(0,20):[];
   const ai={title:String(res.title||'Job'),summary:String(res.summary||''),requirements:arr(res.requirements),questions:arr(res.questions),steps:arr(res.steps),safety:arr(res.safety),tools:arr(res.tools),certificate:String(res.certificate||''),notifiable:String(res.notifiable||'')};
   st.pl.ai=ai;st.pl.desc=desc;st.pl.items=(Array.isArray(res.materials)?res.materials:[]).slice(0,40).map(m=>({n:String(m.item||m.name||''),q:num(m.qty)??1,p:num(m.price)??0}));
   st.pl.hrs=num(res.labour_hours)??st.pl.hrs;save();renderPlan();toast('Job worked out – check it on site')}
- catch(err){stt.textContent=err&&err.code==='bad_key'?'Your API key was not accepted – check it in console.anthropic.com, then remove it and add it again.':err&&err.code==='not_granted'?'Photo analysis was not allowed. Use a template instead.':err&&err.code==='rate_limited'?'Too many requests – wait a minute and try again.':'Sorry, that didn\'t work. Check your internet and try again, or use a template.'}
- finally{aiBusy=false;const b=$('askAI');if(b)b.disabled=false}}
+ catch(err){if(myRun!==aiRun)return;stt.textContent=err&&err.code==='timeout'?'That took too long – check your internet and try again, or use a template.':err&&err.code==='bad_key'?'Your API key was not accepted – check it in console.anthropic.com, then remove it and add it again.':err&&err.code==='not_granted'?'Photo analysis was not allowed. Use a template instead.':err&&err.code==='rate_limited'?'Too many requests – wait a minute and try again.':'Sorry, that didn\'t work. Check your internet and try again, or use a template.'}
+ finally{if(myRun===aiRun){aiBusy=false;const b=$('askAI');if(b)b.disabled=false;const cb=$('aiCancel');if(cb)cb.hidden=true}}}
+let aiRun=0;
 function updPrice(){const t=$('tot');if(t)t.innerHTML=totHTML()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.tab){setTab(b.dataset.tab);return}
@@ -1302,6 +1306,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   toast(matchJob(d)?'Matched: '+j.name:'Could not tell the job type – showing '+j.name+'. Change it below.');
   setTimeout(()=>{const h=[...document.querySelectorAll('#planView h2')].find(x=>/step by step/i.test(x.textContent));if(h)h.scrollIntoView({behavior:'smooth',block:'start'})},150);return}
  if(b.id==='delPhoto'){st.pl.photo=null;photoBlob=null;save();renderPlan();return}
+ if(b.id==='retake'){const i=$('photo');if(i)i.click();return}
+ if(b.id==='aiCancel'){aiRun++;aiBusy=false;const ab=$('askAI');if(ab)ab.disabled=false;b.hidden=true;$('aiStatus').textContent='Cancelled.';return}
+ if(b.id==='plNew'){if(!b.dataset.sure&&(st.pl.desc||st.pl.photo||st.pl.ai)){b.dataset.sure=1;b.textContent='Tap again – clears this job';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='🆕 New job'}},4000);return}
+  aiRun++;aiBusy=false;photoBlob=null;const o=st.pl,n=plBlank();n.rate=o.rate;n.mk=o.mk;st.pl=n;loadTemplate();save();renderPlan();window.scrollTo(0,0);toast('New job – take a photo or pick a job');return}
  if(b.id==='aiKeySave'){const k=($('aiKey').value||'').trim();if(!/^sk-ant-/.test(k)){toast('That doesn\'t look like a Claude API key (it starts with sk-ant-)');return}try{localStorage.setItem('yil-ai-key',k)}catch(err){}SAMPLE=false;renderPlan();toast('Photo analysis is on');return}
  if(b.id==='aiKeyDel'){try{localStorage.removeItem('yil-ai-key')}catch(err){}SAMPLE=false;USING_KEY=false;AI_IMG=false;renderPlan();toast('Key removed');return}
  if(b.id==='clearTk'){st.pl.tk={};save();document.querySelectorAll('[data-tk]').forEach(c=>c.checked=false);return}
@@ -1315,7 +1323,7 @@ document.addEventListener('change',async e=>{const el=e.target;
  if(el.id==='pL'||el.id==='pP'){loadTemplate();save();$('mats').innerHTML=matsHTML();const h=$('pHrs');if(h)h.value=st.pl.hrs;updPrice();return}
  if(el.id==='pVat'){st.pl.vat=el.checked;save();updPrice();return}
  if(el.dataset&&el.dataset.tk!=null){st.pl.tk=st.pl.tk||{};st.pl.tk[el.dataset.tk]=el.checked;save();return}
- if((el.id==='photo'||el.id==='photo2')&&el.files&&el.files[0]){try{photoBlob=await shrink(el.files[0]);const pv=$('pv');pv.src=URL.createObjectURL(photoBlob);pv.hidden=false;try{st.pl.photo=await small(el.files[0]);save()}catch(e2){}toast('Photo saved with this job')}catch(err){photoBlob=null;$('aiStatus').textContent='Could not read that photo – try another.'}}});
+ if((el.id==='photo'||el.id==='photo2')&&el.files&&el.files[0]){try{photoBlob=await shrink(el.files[0]);const pv=$('pv');pv.src=URL.createObjectURL(photoBlob);pv.hidden=false;try{st.pl.photo=await small(el.files[0]);save()}catch(e2){}el.value='';renderPlan();toast('Photo saved with this job')}catch(err){photoBlob=null;$('aiStatus').textContent='Could not read that photo – try another.'}}});
 // ask-Claude capability (only inside Claude; null/absent elsewhere)
 let AI_IMG=false;
 (function(){const cl=window.claude;if(cl&&typeof cl.use==='function'){cl.use('sample').then(async s=>{if(s){SAMPLE=s;try{const lim=await s.limits();AI_IMG=!!(lim&&lim.images)}catch(e){AI_IMG=false}}else SAMPLE=false;setupAI()}).catch(()=>{SAMPLE=false;setupAI()})}else{SAMPLE=false}})();
