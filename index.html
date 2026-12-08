@@ -66,7 +66,8 @@ body:not(.t-calc) #calcView{display:none}
 .cres{margin-top:14px;padding:14px;border-radius:12px;background:color-mix(in srgb,#f5c400 12%,transparent);line-height:1.5}.cres .big{font-size:28px;font-weight:800}.cres p{margin:6px 0}
 .dzhead{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:12px;margin-bottom:10px;color:#fff}.dzhead.ok{background:#1f7a3a}.dzhead.bad{background:#c0392b}.dzhead b{font-size:19px;line-height:1.25}.dzhead span{font-size:14px;opacity:.92}
 .dzs{border-top:1px solid var(--line);padding:10px 0 4px}.dzs h4{margin:0 0 4px;font-size:16px}.dzlink{border:2px solid #f5c400}.tk.dzck input:checked+span{color:var(--ink);text-decoration:none;font-weight:600}
-.plbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700}
+.plbar{position:sticky;top:0;z-index:5;flex-wrap:wrap;box-shadow:0 2px 8px rgba(0,0,0,.08);display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700}
+.plbtns{display:flex;gap:6px;flex-wrap:wrap}.plbtns .btn{min-height:40px;padding:0 12px}
 .phbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .cv{margin:6px 0;font-weight:600}.cv.g{color:#1f7a3a}.cv.r{color:#c0392b}.res div{padding:6px 0}.res span{display:block;color:var(--mute);font-size:13px}.res b{font-size:20px}
 .kitsvg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto;color:var(--ink);font-family:inherit}
@@ -1007,7 +1008,7 @@ function totals(){const p=st.pl,mat=(p.items||[]).reduce((a,i)=>a+(num(i.q)||0)*
 function planHTML(){const p=st.pl,{j,r}=jobCalc(),ai=p.ai;if(!p.items)loadTemplate();
  const reqs=ai?ai.requirements:r.req,cert=ai?ai.certificate:r.cert,notif=ai?ai.notifiable:r.notif;
  return`<div class="guide"><h3>Job planner</h3><p>Pick a job (works offline), or take a photo / describe the job and let Claude work it out. You get what's required, a materials list and a price you can edit. Prices are typical UK retail prices inc. VAT (Dec 2026) – change them to what you pay.</p></div>
- <div class="plbar"><span>${(p.desc||p.photo||ai)?'📝 Job in progress':'🆕 New job'}</span><button class="btn" type="button" id="plNew">🆕 New job</button></div>
+ <div class="plbar"><span>${(p.desc||p.photo||ai)?'📝 Job in progress':'🆕 Empty job – start below'}</span><div class="plbtns">${(p.desc||p.photo||ai)?'<button class="btn" type="button" id="plCancel">✕ Cancel job</button>':''}<button class="btn pri" type="button" id="plNew">🆕 New job</button></div></div>
  <section class="pcard" id="aiBox"><h2>Photo or description</h2>
   <p class="help" id="aiNote">Checking whether photo analysis is available…</p>
   <div id="keyBox" hidden></div>
@@ -1308,8 +1309,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.id==='delPhoto'){st.pl.photo=null;photoBlob=null;save();renderPlan();return}
  if(b.id==='retake'){const i=$('photo');if(i)i.click();return}
  if(b.id==='aiCancel'){aiRun++;aiBusy=false;const ab=$('askAI');if(ab)ab.disabled=false;b.hidden=true;$('aiStatus').textContent='Cancelled.';return}
- if(b.id==='plNew'){if(!b.dataset.sure&&(st.pl.desc||st.pl.photo||st.pl.ai)){b.dataset.sure=1;b.textContent='Tap again – clears this job';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='🆕 New job'}},4000);return}
-  aiRun++;aiBusy=false;photoBlob=null;const o=st.pl,n=plBlank();n.rate=o.rate;n.mk=o.mk;st.pl=n;loadTemplate();save();renderPlan();window.scrollTo(0,0);toast('New job – take a photo or pick a job');return}
+ if(b.id==='plNew'||b.id==='plCancel'){const lab=b.id==='plNew'?'🆕 New job':'✕ Cancel job';if(!b.dataset.sure&&(st.pl.desc||st.pl.photo||st.pl.ai)){b.dataset.sure=1;b.textContent='Tap again to confirm';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=lab}},4000);return}
+  aiRun++;aiBusy=false;photoBlob=null;const o=st.pl,n=plBlank();n.rate=o.rate;n.mk=o.mk;st.pl=n;loadTemplate();save();renderPlan();window.scrollTo(0,0);toast(b.id==='plNew'?'New job – take a photo or pick a job':'Job cancelled');return}
  if(b.id==='aiKeySave'){const k=($('aiKey').value||'').trim();if(!/^sk-ant-/.test(k)){toast('That doesn\'t look like a Claude API key (it starts with sk-ant-)');return}try{localStorage.setItem('yil-ai-key',k)}catch(err){}SAMPLE=false;renderPlan();toast('Photo analysis is on');return}
  if(b.id==='aiKeyDel'){try{localStorage.removeItem('yil-ai-key')}catch(err){}SAMPLE=false;USING_KEY=false;AI_IMG=false;renderPlan();toast('Key removed');return}
  if(b.id==='clearTk'){st.pl.tk={};save();document.querySelectorAll('[data-tk]').forEach(c=>c.checked=false);return}
