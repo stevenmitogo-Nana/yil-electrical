@@ -280,6 +280,8 @@ textarea{min-height:200px;font-size:13px!important;font-family:ui-monospace,mono
 #printArea tr{break-inside:avoid}#printArea .po b{color:#fff;padding:1px 6px;border-radius:4px;font-size:9pt}#printArea .pf{color:#a33;margin:0 0 4px 12px}
 #printArea .psig{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:28px;break-inside:avoid}#printArea .psig span{display:block;border-bottom:1px solid #000;height:28px}
 @page{margin:14mm}}
+.phs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ph{position:relative;width:84px;height:84px;border-radius:8px;overflow:hidden;background:var(--line)}.ph img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}.ph.miss::after{content:'photo missing';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;text-align:center}.phx{position:absolute;top:2px;right:2px;min-height:0!important;padding:2px 6px!important;font-size:12px;border-radius:6px;background:rgba(0,0,0,.6);color:#fff;border:0}.phadd{display:inline-flex;align-items:center;gap:6px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;font-weight:600;cursor:pointer;min-height:44px}
+@media print{#printArea .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}#printArea figure{margin:0;break-inside:avoid}#printArea figure img{width:100%;max-height:70mm;object-fit:contain;border:1px solid #ccc}#printArea figcaption{font-size:9pt}}
 </style>
 </main>
 
@@ -827,7 +829,8 @@ function obs(){const opts=st.mode==='V'?['C1','C2','C3','FI']:['Fixed','To fix',
   <div class="cf wide"><label for="o${i}t">What is wrong</label><input id="o${i}t" data-oi="${i}" data-of="t" value="${esc(o.t)}" placeholder="e.g. Socket faceplate cracked, live parts exposed"></div>
   <div class="cf"><label for="o${i}l">Where</label><input id="o${i}l" data-oi="${i}" data-of="l" value="${esc(o.l)}" placeholder="e.g. Bedroom 2"></div>
   <div class="cf"><label for="o${i}c">${st.mode==='V'?'Code':'Status'}</label>${sel(`id="o${i}c" data-oi="${i}" data-of="c"`,o.c||'',opts)}</div>
-  <div class="cf wide"><label for="o${i}r">Regulation no. / action taken</label><input id="o${i}r" data-oi="${i}" data-of="r" value="${esc(o.r)}" placeholder="optional"></div></div></div>`).join('')+
+  <div class="cf wide"><label for="o${i}r">Regulation no. / action taken</label><input id="o${i}r" data-oi="${i}" data-of="r" value="${esc(o.r)}" placeholder="optional"></div>
+  <div class="cf wide"><div class="phs">${(o.ph||[]).map(id=>`<span class="ph"><img data-phsrc="${id}" alt="Photo of observation ${i+1}" data-phview="${id}"><button type="button" class="phx" data-phdel="${i}|${id}" aria-label="delete photo">✕</button></span>`).join('')}<label class="phadd">📷 ${(o.ph||[]).length?'Add another':'Add photo'}<input type="file" accept="image/*" capture="environment" data-phin="${i}" hidden></label></div></div></div></div>`).join('')+
   `<button class="add" type="button" id="addO">+ Add observation</button>`}
 
 function tally(){const t={C1:0,C2:0,C3:0,FI:0,'✗':0,LIM:0};
@@ -1387,8 +1390,26 @@ function printReport(){const co=(($('jCo')&&$('jCo').value)||localStorage.getIte
  $('printArea').innerHTML=`<header><div><b class="pco">${escJ(co)}</b><div class="pt">${escJ(L[0])}</div></div><div class="pd">${new Date().toLocaleDateString('en-GB')}</div></header>
  <p class="pdis">This is an inspection summary from YIL Electrical. It is not a BS 7671 certificate – issue the correct EIC, EICR or Minor Works certificate as well.</p>${h}
  <div class="psig"><div>Inspector name<span></span></div><div>Signature<span></span></div><div>Date<span></span></div></div>`;
- $('jobsM').classList.remove('on');setTimeout(()=>window.print(),100)}
+ const P=st.o.map((o,i)=>(o.ph||[]).map(id=>[i,id])).flat();
+ const go=()=>{$('jobsM').classList.remove('on');setTimeout(()=>window.print(),150)};
+ if(!P.length){go();return}
+ Promise.all(P.map(([i,id])=>PH.get(id).then(v=>v?`<figure><img src="${v}" alt=""><figcaption>Observation ${i+1}${st.o[i].c?' ['+escJ(st.o[i].c)+']':''}: ${escJ(st.o[i].t||'')}${st.o[i].l?' – '+escJ(st.o[i].l):''}</figcaption></figure>`:''))).then(a=>{const g=a.filter(Boolean).join('');if(g){const sig=$('printArea').querySelector('.psig');sig.insertAdjacentHTML('beforebegin',`<h2>PHOTOS</h2><div class="pgrid">${g}</div>`)}go()})}
 document.addEventListener('click',e=>{if(e.target.closest('#jPrint'))printReport()});
+
+// ---- Photos of defects (kept on this phone in IndexedDB, shrunk to save space) ----
+const PH={db:null};
+PH.open=()=>PH.db?Promise.resolve(PH.db):new Promise((ok,no)=>{const r=indexedDB.open('yil-elec-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>{PH.db=r.result;ok(PH.db)};r.onerror=()=>no(r.error)});
+PH.put=(id,v)=>PH.open().then(d=>new Promise((ok,no)=>{const t=d.transaction('p','readwrite');t.objectStore('p').put(v,id);t.oncomplete=ok;t.onerror=()=>no(t.error)}));
+PH.get=id=>PH.open().then(d=>new Promise(ok=>{const q=d.transaction('p').objectStore('p').get(id);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)}));
+PH.del=id=>PH.open().then(d=>new Promise(ok=>{const t=d.transaction('p','readwrite');t.objectStore('p').delete(id);t.oncomplete=ok;t.onerror=ok}));
+PH.shrink=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const m=1280,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.72))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u});
+PH.fill=()=>document.querySelectorAll('img[data-phsrc]:not([src])').forEach(im=>PH.get(im.dataset.phsrc).then(v=>{if(v)im.src=v;else im.closest('.ph')&&im.closest('.ph').classList.add('miss')}));
+new MutationObserver(()=>PH.fill()).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.phin==null||!t.files[0])return;const i=+t.dataset.phin,f=t.files[0];toast('Saving photo…');
+ PH.shrink(f).then(v=>{const id='ph'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);return PH.put(id,v).then(()=>{const o=st.o[i];o.ph=(o.ph||[]).concat(id);save();$('b-obs').innerHTML=obs();toast('Photo saved 📷')})}).catch(()=>toast('Could not save that photo'));t.value=''});
+document.addEventListener('click',e=>{const d=e.target.closest('[data-phdel]');if(d){const[i,id]=d.dataset.phdel.split('|');if(!d.dataset.sure){d.dataset.sure=1;d.textContent='Delete?';return}const o=st.o[+i];o.ph=(o.ph||[]).filter(x=>x!==id);save();PH.del(id);$('b-obs').innerHTML=obs();return}
+ const v=e.target.closest('[data-phview]');if(v&&v.src){$('lbimg').src=v.src;$('lbcap').textContent=v.alt;$('lbox').hidden=false}});
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 // ---- Saved jobs + backup (all on this phone) ----
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const JK='elec-jobs-v1';const jobsGet=()=>{try{return JSON.parse(localStorage.getItem(JK))||[]}catch(e){return[]}};const jobsPut=L=>{try{localStorage.setItem(JK,JSON.stringify(L));return true}catch(e){toast('Phone storage full – delete old jobs');return false}};
@@ -1400,7 +1421,7 @@ function jobsView(){const L=jobsGet();$('jobsBox').innerHTML=`<p style="margin:0
  <div class="acts" style="justify-content:flex-start;flex-wrap:wrap;gap:6px;margin-bottom:12px"><button class="btn pri" type="button" id="jSave">Save current job</button><button class="btn" type="button" id="jPrint">🖨️ Print / save PDF</button></div><label style="font-size:14px">Company name on the PDF<input id="jCo" value="${escJ(localStorage.getItem('elec-company')||'SATA Construction')}" style="width:100%;margin:4px 0 10px"></label>
  ${L.length?L.map(j=>`<div style="border-top:1px solid var(--line);padding:8px 0;display:flex;gap:8px;align-items:center"><div style="flex:1;min-width:0"><b style="display:block">${escJ(j.name)}</b><span style="font-size:13px;color:var(--mute)">${new Date(j.d).toLocaleDateString('en-GB')} · ${j.mode==='V'?'EICR / periodic':j.mode==='E'?'New install (EIC)':'Minor works'}</span></div><button class="btn" type="button" data-jopen="${j.id}">Open</button><button class="btn" type="button" data-jdel="${j.id}" aria-label="delete">🗑️</button></div>`).join(''):'<p style="font-size:14px;color:var(--mute)">No saved jobs yet.</p>'}
  <div class="acts" style="justify-content:flex-start;flex-wrap:wrap;gap:6px;margin-top:12px;border-top:1px solid var(--line);padding-top:12px"><button class="btn" type="button" id="jBak">Save backup file</button><button class="btn" type="button" id="jRes">Restore backup</button><button class="btn" type="button" id="jClose">Close</button></div>`}
-async function jobsBackup(){saveJob();const name='YIL-Electrical-jobs-'+new Date().toISOString().slice(0,10)+'.json',txt=JSON.stringify({kind:'yil-electrical',v:1,current:st,jobs:jobsGet()});
+async function jobsBackup(){saveJob();const name='YIL-Electrical-jobs-'+new Date().toISOString().slice(0,10)+'.json',ids=[...new Set([st,...jobsGet().map(j=>j.data)].flatMap(x=>(x&&x.o||[]).flatMap(o=>o.ph||[])))],photos={};for(const id of ids){const v=await PH.get(id);if(v)photos[id]=v}const txt=JSON.stringify({kind:'yil-electrical',v:2,current:st,jobs:jobsGet(),photos});
  if(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)&&navigator.share){try{const f=new File([txt],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});toast('Backup saved');return}}catch(e){if(e&&e.name==='AbortError')return}}
  const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Backup file saved')}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -1413,7 +1434,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.jopen){const j=jobsGet().find(x=>x.id===b.dataset.jopen);if(!j)return;if(jobName()&&jobName()!==j.name)saveJob();const tb=st.tab;st=Object.assign(blank(),JSON.parse(JSON.stringify(j.data)));st.tab=tb;save();$('jobsM').classList.remove('on');render();window.scrollTo(0,0);toast('Opened: '+j.name);return}
  if(b.dataset.jdel){if(b.dataset.sure){jobsPut(jobsGet().filter(x=>x.id!==b.dataset.jdel));jobsView();toast('Job deleted')}else{b.dataset.sure=1;b.textContent='Sure?'}return}});
 $('jobsM').addEventListener('click',e=>{if(e.target.id==='jobsM')$('jobsM').classList.remove('on')});
-$('jobIn').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(o.kind!=='yil-electrical')throw 0;const L=jobsGet();(o.jobs||[]).forEach(j=>{if(!L.some(x=>x.id===j.id))L.push(j)});jobsPut(L);if(o.current){st=Object.assign(blank(),o.current);save();render()}jobsView();toast('Backup restored ✓')}catch(x){toast('That is not a YIL Electrical backup')}e.target.value=''};r.readAsText(f)});
+$('jobIn').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(o.kind!=='yil-electrical')throw 0;Object.entries(o.photos||{}).forEach(([id,v])=>PH.put(id,v));const L=jobsGet();(o.jobs||[]).forEach(j=>{if(!L.some(x=>x.id===j.id))L.push(j)});jobsPut(L);if(o.current){st=Object.assign(blank(),o.current);save();render()}jobsView();toast('Backup restored ✓')}catch(x){toast('That is not a YIL Electrical backup')}e.target.value=''};r.readAsText(f)});
 setTab(st.tab);
 }
 </script>
