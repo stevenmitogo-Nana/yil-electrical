@@ -287,6 +287,13 @@ textarea{min-height:200px;font-size:13px!important;font-family:ui-monospace,mono
 @page{margin:14mm}}
 .phs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ph{position:relative;width:84px;height:84px;border-radius:8px;overflow:hidden;background:var(--line)}.ph img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}.ph.miss::after{content:'photo missing';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;text-align:center}.phx{position:absolute;top:2px;right:2px;min-height:0!important;padding:2px 6px!important;font-size:12px;border-radius:6px;background:rgba(0,0,0,.6);color:#fff;border:0}.phadd{display:inline-flex;align-items:center;gap:6px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;font-weight:600;cursor:pointer;min-height:44px}
 @media print{#printArea .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}#printArea figure{margin:0;break-inside:avoid}#printArea figure img{width:100%;max-height:70mm;object-fit:contain;border:1px solid #ccc}#printArea figcaption{font-size:9pt}}
+
+#tabs{display:none!important}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 2px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -2px 10px rgba(0,0,0,.06)}
+.bnav button{border:0;background:none;color:var(--mute);font:600 12px/1.15 system-ui,sans-serif;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:2px}
+.bnav button span{font-size:22px;line-height:1}.bnav button.on{color:var(--ink);font-weight:800;box-shadow:inset 0 3px 0 var(--c1)}
+.toast{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+@media print{.bnav{display:none!important}}
 </style>
 </main>
 
@@ -1251,7 +1258,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-calc]');if(!b)return;calcSel=st.calc=b.dataset.calc;save();renderCalc()});
 
-function setTab(t){st.tab=t;save();['check','plan','wz','codes','calc'].forEach(x=>document.body.classList.toggle('t-'+x,t===x));document.querySelectorAll('#tabs button').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});if(t==='plan')renderPlan();if(t==='wz')renderWz();if(t==='codes')renderCodes();if(t==='calc')renderCalc();window.scrollTo(0,0)}
+function setTab(t){st.tab=t;save();['check','plan','wz','codes','calc'].forEach(x=>document.body.classList.toggle('t-'+x,t===x));document.querySelectorAll('#tabs button,#bnav button').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});if(t==='plan')renderPlan();if(t==='wz')renderWz();if(t==='codes')renderCodes();if(t==='calc')renderCalc();window.scrollTo(0,0)}
 const ART_URL='https://claude.ai/artifact/W5nq1VVAH1pMekwU1iSuzz';
 const getKey=()=>{try{return localStorage.getItem('yil-ai-key')||''}catch(e){return ''}};
 function keyBoxHTML(){const k=getKey();return k?`<p class="help">✅ AI photo analysis is on (your own Claude API key, saved only on this phone – key ending …${esc(k.slice(-4))}). Each photo costs about 1–3p.</p><button class="btn" type="button" id="aiKeyDel">Remove key</button>`:
@@ -1574,5 +1581,6 @@ setTab(st.tab);
 }
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+<nav id="bnav" class="bnav" role="tablist" aria-label="Main"><button type="button" role="tab" data-tab="check"><span>✅</span>Checklist</button><button type="button" role="tab" data-tab="wz"><span>👣</span>Step by step</button><button type="button" role="tab" data-tab="plan"><span>🗂️</span>Job planner</button><button type="button" role="tab" data-tab="codes"><span>📘</span>Codes &amp; kit</button><button type="button" role="tab" data-tab="calc"><span>🧮</span>Calcs</button></nav>
 </body>
 </html>
